@@ -2548,7 +2548,7 @@ async function stripeAll(path, params, maxPages, label){
   }
   return out;
 }
-const BUILD = 'v16.99';
+const BUILD = 'v17.00';
 const ROSTER_BIN='6a92d90dda38895dfe1ff992';   /* dedicated roster bin — see record.rosterBin */
 const LEGACY_BINS_UNTIL=Date.UTC(2026,8,9);   /* v15.18: roster/botlinks/profit ride z in the main bundle; old bins stay readable until 9 Sep 2026 */
 const EMAILFLAGS_BIN='6a987bf7da38895dfe30ee33'; /* {emails:{email:{b,s,l,c}}} pushed by rv-emails/push_email_flags.py */
@@ -6732,20 +6732,21 @@ function drawCancelReasons(){
   const backKeys=Object.keys(W.back).sort((a,b)=>W.back[b]-W.back[a]);
   const backHtml=backKeys.length? '<div style="margin-top:14px"><div class="plab" style="margin:0 0 6px">Would they come back? <span class="sn">(/cancel only)</span></div><div class="row" style="gap:6px">'
     +backKeys.map(k=>'<span class="pill '+(/^yes/i.test(k)?'good':/not|no\b/i.test(k)?'bad':'mid')+'">'+esc(k)+' · '+W.back[k]+'</span>').join('')+'</div></div>' : '';
-  /* v16.98 — Louie: "hard to read tho". One row per member, the same columns every time, full-strength text. */
-  const allWords=rows.filter(c=>cxWords(c).length).sort((a,b)=>b.t-a.t);
+  /* v16.98 — Louie: "hard to read tho". One row per member, the same columns every time, full-strength text.
+     v17.00 — "its not showing all the cancel reasons": every cancel gets a row, not only the ones with words. */
+  const allWords=rows.slice().sort((a,b)=>b.t-a.t);
   const words=cxShowAll? allWords : allWords.slice(0,12);
   const rc=r=> /expensive/i.test(r)?'mid' : /not using|break|time/i.test(r)?'cold' : r? 'good' : '';
   const bc=k=> !k? '' : /^yes/i.test(k)?'good' : /not|^no\b/i.test(k)?'bad' : 'mid';
   const cell=v=> v? '<span class="cxw">'+esc(v)+'</span>' : '<span style="color:var(--dim)">—</span>';
   const said=c=> [c.said&&('“'+c.said.replace(/^["“']+|["”']+$/g,'')+'”'), c.more, c.note&&('Staff: '+c.note)].filter(Boolean);
-  const wordsHtml=allWords.length? '<div style="margin-top:18px"><div class="row" style="justify-content:space-between;align-items:baseline;margin:0 0 8px"><div class="plab" style="margin:0">In their words · newest first</div>'
+  const wordsHtml=allWords.length? '<div style="margin-top:18px"><div class="row" style="justify-content:space-between;align-items:baseline;margin:0 0 8px"><div class="plab" style="margin:0">Every cancellation · in their words · newest first</div>'
     +(allWords.length>12? '<button type="button" class="tfbtn" id="cxMore">'+(cxShowAll? 'Show latest 12' : 'Show all '+allWords.length)+'</button>' : '')+'</div>'
     +'<div style="overflow-x:auto"><table class="cxt"><thead><tr><th>Member</th><th>Reason</th><th>What got in the way</th><th>What would have kept them</th><th>Come back?</th><th>What they said</th></tr></thead><tbody>'
     +words.map(c=>'<tr>'
       +'<td><div class="cxn">'+esc(subN[c.sub]||'Member')+'</div><div class="cxm">'+(c.tier==='elite'?'Elite':'Pro')+' · £'+Math.round(c.amt)+' · '+(c.days!=null? c.days+'d in' : '')+'</div>'
         +'<div class="cxm">'+new Date(c.t).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'Europe/London'})+(c.cmd? ' · /cancel'+(c.by? ' by '+esc(c.by) : '') : '')+'</div></td>'
-      +'<td>'+(c.reason? '<span class="pill '+rc(c.reason)+'">'+esc(cxReason(c.reason))+'</span>' : '<span style="color:var(--dim)">—</span>')+'</td>'
+      +'<td>'+(c.reason? '<span class="pill '+rc(c.reason)+'">'+esc(cxReason(c.reason))+'</span>' : '<span style="color:var(--dim)">No reason given</span>')+'</td>'
       +'<td>'+cell(c.way)+'</td><td>'+cell(c.kept)+'</td>'
       +'<td>'+(c.back? '<span class="pill '+bc(c.back)+'">'+esc(c.back)+'</span>' : '<span style="color:var(--dim)">—</span>')+'</td>'
       +'<td>'+(said(c).length? said(c).map(x=>'<div class="cxw">'+esc(x)+'</div>').join('') : '<span style="color:var(--dim)">—</span>')+'</td></tr>').join('')
