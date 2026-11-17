@@ -2548,7 +2548,7 @@ async function stripeAll(path, params, maxPages, label){
   }
   return out;
 }
-const BUILD = 'v17.00';
+const BUILD = 'v17.01';
 const ROSTER_BIN='6a92d90dda38895dfe1ff992';   /* dedicated roster bin — see record.rosterBin */
 const LEGACY_BINS_UNTIL=Date.UTC(2026,8,9);   /* v15.18: roster/botlinks/profit ride z in the main bundle; old bins stay readable until 9 Sep 2026 */
 const EMAILFLAGS_BIN='6a987bf7da38895dfe30ee33'; /* {emails:{email:{b,s,l,c}}} pushed by rv-emails/push_email_flags.py */
@@ -2930,6 +2930,8 @@ function slimSub(s){
     /* v15.17 win-back fields */
     iv: iv0||'month', pa: Math.round(pa*100)/100,
     mlane: (s.metadata&&s.metadata.lane)||null,
+    msrc: (s.metadata&&s.metadata.attribution_source)? String(s.metadata.attribution_source).toLowerCase() : null,
+    mwhy: (s.metadata&&s.metadata.goal)? String(s.metadata.goal).toLowerCase() : null,
     cbu: !!((s.cancellation_details&&s.cancellation_details.reason==='cancellation_requested') || (s.metadata&&(s.metadata.cancel_reason||s.metadata.cancellation_reason_key))),
     decl: (function(){ try{ const pi=latestInv&&latestInv.payment_intent&&typeof latestInv.payment_intent==='object'? latestInv.payment_intent:null; const e=pi&&pi.last_payment_error; return (latestInv&&latestInv.status!=='paid'&&e)? (e.decline_code||e.code||null) : null; }catch(e){ return null; } })()};
 }
@@ -3055,6 +3057,12 @@ function slimSession(cs){
       if(v && !src) src=String(v).toLowerCase();
     }
   }
+  /* v17.01 — Tom, 17 Nov: the website checkout can't show Stripe's custom fields, so it saves the same
+     answers in metadata (attribution_source, goal, discordusername). A custom field still wins. */
+  const md=cs.metadata||{}, mv=k=>{ const v=String(md[k]==null? '' : md[k]).trim(); return v||null; };
+  if(!src && mv('attribution_source')) src=mv('attribution_source').toLowerCase();
+  if(!why && mv('goal')) why=mv('goal').toLowerCase();
+  if(!duser){ const u=mv('discordusername')||mv('discord_username'); if(u && u.length<=40 && !/@/.test(u)) duser=u; }
   let pc=null;
   try{
     const bd = cs.total_details && cs.total_details.breakdown && cs.total_details.breakdown.discounts;
@@ -3293,6 +3301,10 @@ function compute(){
     if(x.paid && x.pc){ if(x.sub && !pcBySub[x.sub]) pcBySub[x.sub]=x.pc; if(x.cust && !pcByCust[x.cust]) pcByCust[x.cust]=x.pc; }
     if(x.paid && x.why){ if(x.sub && !whyBySub[x.sub]) whyBySub[x.sub]=x.why; if(x.cust && !whyByCust[x.cust]) whyByCust[x.cust]=x.why; }
   });
+  /* v17.01: the website checkout's answers can also sit on the subscription's own metadata */
+  (S.subs||[]).forEach(x=>{ if(!x||!x.id) return;
+    if(x.msrc && !srcBySub[x.id]) srcBySub[x.id]=srcNorm(x.msrc);
+    if(x.mwhy && !whyBySub[x.id]) whyBySub[x.id]=x.mwhy; });
   /* Display handles prefer the most recently supplied value. */
   (S.sessions||[]).slice().sort((a,b)=>b.created-a.created).forEach(x=>{
     if(x.duser){ if(x.sub && !userBySub[x.sub]) userBySub[x.sub]=x.duser; if(x.cust && !userByCust[x.cust]) userByCust[x.cust]=x.duser; }
