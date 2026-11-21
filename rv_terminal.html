@@ -2548,7 +2548,7 @@ async function stripeAll(path, params, maxPages, label){
   }
   return out;
 }
-const BUILD = 'v17.01';
+const BUILD = 'v17.02';
 const ROSTER_BIN='6a92d90dda38895dfe1ff992';   /* dedicated roster bin — see record.rosterBin */
 const LEGACY_BINS_UNTIL=Date.UTC(2026,8,9);   /* v15.18: roster/botlinks/profit ride z in the main bundle; old bins stay readable until 9 Sep 2026 */
 const EMAILFLAGS_BIN='6a987bf7da38895dfe30ee33'; /* {emails:{email:{b,s,l,c}}} pushed by rv-emails/push_email_flags.py */
@@ -7731,6 +7731,21 @@ function coachCancelsAll(){
   });
   _ccSrc=src; return _ccAll=all;
 }
+/* v17.02 — Louie: "paid joins isnt accurate". The cockpit counted first-ever customers only (coachActs)
+   against cancels that count every customer, returners included, so the net read too low. This is the
+   mirror of coachCancelsAll: one join event each time a customer's merged paid spell STARTS, so someone
+   who left and came back counts once in, once out — Stripe's "added" subscribers. */
+let _cjSrc=null, _cjAll=null;
+function coachJoinsAll(){
+  const src=coachSubsLive(); if(_cjAll && _cjSrc===src) return _cjAll;
+  const all=[];
+  byCust(src).forEach(list=>{
+    const metricList=list.map(x=>({created:stripeStartOf(x),canceled:stripeMetricEndOf(x),status:stripeMetricEndOf(x)?'canceled':x.status,monthly:x.monthly}));
+    mergeIvs(metricList).forEach(iv=>{ if(isFinite(iv[0])) all.push(iv[0]); });
+  });
+  _cjSrc=src; return _cjAll=all;
+}
+function coachJoins(a,b){ let n=0; const all=coachJoinsAll(); for(let i=0;i<all.length;i++){ if(all[i]>=a&&all[i]<b) n++; } return n; }
 function coachCancels(a,b){
   /* One Stripe churn event when a customer's merged metric-MRR reaches zero. A pending
      cancellation is dated at its request, a pause at first observation; concurrent
@@ -13389,8 +13404,8 @@ function drawCockpit(m){
     rows.forEach(r=>{ const l=r.cc? countryName(r.cc) : 'Unknown'; cm[l]=(cm[l]||0)+r.mrr; tot+=r.mrr; });
     set('ckCtyN', tot>=1000? '£'+(Math.round(tot/100)/10)+'k' : fmtGBP(tot)); ckDonut('chCkCty','ckCtyLeg', ckTop(cm,4), v=>fmtGBP(v)); }catch(e){}
   /* key numbers: paid joins, cancels, net members, with the period before */
-  const acts=coachActs(t0, now).length, actsP=coachActs(tp, t0).length, cx=coachCancels(t0, now).length, cxP=coachCancels(tp, t0).length;
-  const aS=B.list.map(b=>coachActs(b.a, Math.min(b.b, now)).length), cS=B.list.map(b=>coachCancels(b.a, Math.min(b.b, now)).length);
+  const acts=coachJoins(t0, now), actsP=coachJoins(tp, t0), cx=coachCancels(t0, now).length, cxP=coachCancels(tp, t0).length;
+  const aS=B.list.map(b=>coachJoins(b.a, Math.min(b.b, now))), cS=B.list.map(b=>coachCancels(b.a, Math.min(b.b, now)).length);
   set('ckK1v', acts); set('ckK2v', cx); set('ckK3v', (acts-cx>0?'+':'')+(acts-cx)); set('ckKeySub', 'last '+span+' vs the '+span+' before');
   ckChip('ckK1c', acts, actsP, true); ckChip('ckK2c', cx, cxP, false); ckChip('ckK3c', acts-cx, actsP-cxP, true);
   ckSpark('chCkK1', aS, PAL.accent); ckSpark('chCkK2', cS, PAL.bad); ckSpark('chCkK3', aS.map((v,i)=>v-cS[i]), PAL.good);
