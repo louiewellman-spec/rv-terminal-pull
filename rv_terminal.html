@@ -1461,6 +1461,22 @@ table.cxt tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--text) 2
       <div class="card"><h3>Coverage</h3><div class="big num" id="atCov">—</div><div class="sn">of paid checkouts told us a source</div></div>
       <div class="card"><h3>Top source</h3><div class="big" id="atTop" style="font-size:19px;text-transform:capitalize">—</div><div class="sn" id="atTopN"></div></div>
     </div>
+    <div class="sec">Joins over time, by source <span class="tag">paid joins · pick a source to filter every chart below</span></div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div class="tfbtns" id="amSrc" style="margin:0;flex-wrap:wrap"></div>
+        <div class="tfbtns" id="amGran" style="margin:0"><button data-g="w">12 weeks</button><button data-g="m6" class="on">6 months</button><button data-g="m12">12 months</button></div>
+      </div>
+      <div class="sn" id="amSub" style="margin-top:8px"></div>
+    </div>
+    <div class="grid c2" style="margin-top:14px">
+      <div class="card"><h3>First-time vs returning</h3><div class="chartbox tall"><canvas id="chAmFlow"></canvas></div></div>
+      <div class="card"><h3>Pro vs Elite</h3><div class="chartbox tall"><canvas id="chAmTier"></canvas></div></div>
+      <div class="card"><h3>What they joined for</h3><div class="chartbox tall"><canvas id="chAmWhy"></canvas></div></div>
+      <div class="card"><h3>Codes used</h3><div class="chartbox tall"><canvas id="chAmCode"></canvas></div></div>
+      <div class="card"><h3>Still paying today</h3><div class="chartbox tall"><canvas id="chAmKept"></canvas></div></div>
+      <div class="card"><h3>Joins by source</h3><div class="chartbox tall"><canvas id="chAmSrc"></canvas></div></div>
+    </div>
     <div class="sec">Welcome codes · the gate <span class="tag">POKEMON / DROPS / VINTED / STARTER · joins per day</span></div>
     <div class="card"><div class="chartbox"><canvas id="chLaneCodes"></canvas></div>
       <div class="empty" id="laneEmpty" style="display:none">No welcome-code checkouts yet — the moment someone hits <b>Get started</b> in a showcase channel and pays, their lane shows here (and feeds the churn &amp; value table below as it matures).</div>
@@ -2548,7 +2564,7 @@ async function stripeAll(path, params, maxPages, label){
   }
   return out;
 }
-const BUILD = 'v17.02';
+const BUILD = 'v17.03';
 const ROSTER_BIN='6a92d90dda38895dfe1ff992';   /* dedicated roster bin — see record.rosterBin */
 const LEGACY_BINS_UNTIL=Date.UTC(2026,8,9);   /* v15.18: roster/botlinks/profit ride z in the main bundle; old bins stay readable until 9 Sep 2026 */
 const EMAILFLAGS_BIN='6a987bf7da38895dfe30ee33'; /* {emails:{email:{b,s,l,c}}} pushed by rv-emails/push_email_flags.py */
@@ -4839,7 +4855,7 @@ const PAGE_DRAWS={
   command:[m=>drawMrrMove(m), m=>{ buildAlerts(m); drawHeroExtras(m); setPulseExtras(m); }, m=>drawFunnelStrip(m), m=>drawCockpit(m)],
   revenue:[()=>drawMRRChart(), ()=>drawRevenuePage()],
   growth:[()=>drawJoinsBig(), ()=>drawJoinsNeeded(), ()=>drawNetFlow('chCancBig'), m=>drawGrowthFlow(m), m=>drawGrowthCharts(m), ()=>drawGrowthExtras()],
-  attribution:[()=>drawAttribution()],
+  attribution:[()=>drawAttribution(), ()=>drawAttrMonthly()],
   affiliates:[()=>drawAffiliatesPage()],
   projects:[()=>drawProjectsPage()],
   credits:[()=>drawCreditsPage()],
@@ -11425,6 +11441,70 @@ document.querySelectorAll('#invJTf button').forEach(b=> b.onclick=()=>{ invJTfD=
   document.querySelectorAll('#invJTf button').forEach(x=>x.classList.toggle('on',x===b)); drawAttribution(); });
 document.querySelectorAll('#invPTf button').forEach(b=> b.onclick=()=>{ invPTfD=Number(b.dataset.d);
   document.querySelectorAll('#invPTf button').forEach(x=>x.classList.toggle('on',x===b)); drawAttribution(); });
+/* ---------- v17.03 — Louie, 26 Nov: "more charts like this [First-time vs returning] where i can filter by
+   attribution". One source filter drives six stacked charts in that format: bars per week/month, a share %
+   line on the right axis. Same rows as the New joins table (lastM.joinsAll), trial bails left out. */
+let amSrcSel='all', amGran='m6';
+try{ amSrcSel=localStorage.getItem('rv_amsrc')||'all'; amGran=localStorage.getItem('rv_amgran')||'m6'; }catch(e){}
+function amBuckets(now){
+  const out=[];
+  if(amGran==='w'){ const mon=mondayOf(now);
+    for(let w=11;w>=0;w--){ const a=mon-w*7*D, b=a+7*D;
+      out.push({a, b, label:new Date(a).toLocaleDateString('en-GB',{day:'numeric',month:'short'}), full:'week of '+longDate(a)+(b>now?' (so far)':'')}); }
+  } else { const n=amGran==='m12'? 12 : 6;
+    for(let mo=n-1;mo>=0;mo--){ const dt=new Date(now); dt.setUTCDate(1); dt.setUTCHours(0,0,0,0); dt.setUTCMonth(dt.getUTCMonth()-mo);
+      const a=dt.getTime(), e=new Date(a); e.setUTCMonth(e.getUTCMonth()+1);
+      out.push({a, b:e.getTime(), label:dt.toLocaleDateString('en-GB',{month:'short',year:'2-digit'}), full:dt.toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})+(mo===0?' (so far)':'')}); }
+  }
+  return out;
+}
+function amChart(id, B, rows, parts, line){
+  const cv=document.getElementById(id); if(!cv) return;
+  const inB=B.map(b=>rows.filter(j=>j.created>=b.a && j.created<b.b));
+  const sets=parts.map(p=>({label:p.l, data:inB.map(r=>r.filter(p.f).length), backgroundColor:rgbaOf(p.c,.8), stack:'n', borderRadius:5, yAxisID:'y'}))
+    .filter(ds=>ds.data.some(v=>v>0));
+  if(line) sets.push({type:'line', label:line.l, data:inB.map(r=>{ const den=line.den? r.filter(line.den) : r; return den.length? Math.round(den.filter(line.f).length/den.length*100) : null; }),
+    borderColor:line.c, borderWidth:2, pointRadius:3, tension:.3, yAxisID:'y1', spanGaps:true, noGlow:true, order:0});
+  chart(id,{type:'bar',data:{labels:B.map(b=>b.label), fullDates:B.map(b=>b.full), datasets:sets},
+    options:{...op, plugins:{...op.plugins, tooltip:{...TT, callbacks:{...TT.callbacks, title:it=>B[it[0].dataIndex].full,
+        label:c=>c.dataset.yAxisID==='y1'? ' '+c.dataset.label+': '+(c.raw==null?'—':c.raw+'%') : ' '+c.dataset.label+': '+c.raw,
+        footer:it=>inB[it[0].dataIndex].length+' paid joins'}}},
+      scales:{x:{grid:{color:rgbaOf(PAL.muted,.1)},ticks:{color:PAL.muted},stacked:true}, y:{grid:{color:rgbaOf(PAL.muted,.1)},ticks:{color:PAL.muted,precision:0},stacked:true,beginAtZero:true},
+        y1:{display:!!line, position:'right', grid:{drawOnChartArea:false}, ticks:{color:line? line.c : PAL.muted, callback:v=>v+'%'}, beginAtZero:true, max:100}}}});
+}
+function drawAttrMonthly(){
+  const box=document.getElementById('amSrc'); if(!box) return;
+  const now=Date.now(), B=amBuckets(now);
+  const all=((lastM&&lastM.joinsAll)||[]).filter(j=>!j.trialNP && j.created>=B[0].a && j.created<now+1);
+  const srcN={}; all.forEach(j=>{ const k=j.src||'_none'; srcN[k]=(srcN[k]||0)+1; });
+  const srcs=Object.keys(srcN).filter(k=>k!=='_none').sort((a,b)=>srcN[b]-srcN[a]);
+  if(amSrcSel!=='all' && !srcN[amSrcSel]) amSrcSel='all';
+  const chip=(k,l,n)=>'<button data-s="'+esc(k)+'"'+(k===amSrcSel?' class="on"':'')+'>'+esc(l)+' <span style="opacity:.6">'+n+'</span></button>';
+  box.innerHTML=chip('all','All sources',all.length)+srcs.map(k=>chip(k, srcLabel(k)||k, srcN[k])).join('')+(srcN._none? chip('_none','Not answered',srcN._none) : '');
+  box.querySelectorAll('button').forEach(b=> b.onclick=()=>{ amSrcSel=b.dataset.s; try{ localStorage.setItem('rv_amsrc',amSrcSel); }catch(e){} drawAttrMonthly(); });
+  document.querySelectorAll('#amGran button').forEach(b=>{ b.classList.toggle('on', b.dataset.g===amGran);
+    b.onclick=()=>{ amGran=b.dataset.g; try{ localStorage.setItem('rv_amgran',amGran); }catch(e){} drawAttrMonthly(); }; });
+  const rows=amSrcSel==='all'? all : all.filter(j=>(j.src||'_none')===amSrcSel);
+  const name=amSrcSel==='all'? 'every source' : amSrcSel==='_none'? 'no source answered' : (srcLabel(amSrcSel)||amSrcSel);
+  const sub=document.getElementById('amSub'); if(sub) sub.textContent=rows.length+' paid joins · '+name+' · '+(amGran==='w'?'weekly, weeks start Monday':'monthly')+' · same joins as the New joins table';
+  amChart('chAmFlow', B, rows, [{l:'First time', c:PAL.accent, f:j=>!j.resign}, {l:'Re-signups', c:PAL.gold, f:j=>j.resign}], {l:'Re-signup share %', c:PAL.gold, f:j=>j.resign});
+  amChart('chAmTier', B, rows, [{l:'Pro', c:PAL.accent, f:j=>j.tier!=='elite'}, {l:'Elite', c:PAL.violet, f:j=>j.tier==='elite'}], {l:'Elite share %', c:PAL.violet, f:j=>j.tier==='elite'});
+  const whyCols={'Vinted bots':PAL.good, 'Pokemon':PAL.gold, 'Sneaker and clothing drops':PAL.orange, 'AutoCop (ACO)':PAL.cyan, 'Not sure yet':PAL.violet};
+  const whyParts=Object.keys(whyCols).map(l=>({l, c:whyCols[l], f:j=>j.why && whyLabel(j.why)===l}));
+  whyParts.push({l:'Other answer', c:PAL.bad, f:j=>j.why && !whyCols[whyLabel(j.why)]}, {l:'Not asked', c:PAL.muted, f:j=>!j.why});
+  amChart('chAmWhy', B, rows, whyParts, {l:'Answered %', c:PAL.text||PAL.muted, f:j=>!!j.why});
+  const gate=j=>j.code && isLaneCode(j.code);
+  amChart('chAmCode', B, rows, [{l:'Gate code', c:PAL.violet, f:gate}, {l:'Affiliate code', c:PAL.orange, f:j=>j.ck==='aff'}, {l:'Own code', c:PAL.cyan, f:j=>j.ck==='own' && !gate(j)}, {l:'No code', c:PAL.muted, f:j=>!j.code}],
+    {l:'Affiliate share %', c:PAL.orange, f:j=>j.ck==='aff'});
+  amChart('chAmKept', B, rows, [{l:'Still paying', c:PAL.good, f:j=>j.nowActive && !j.cape}, {l:'Leaving at period end', c:PAL.gold, f:j=>j.nowActive && j.cape}, {l:'Left', c:PAL.bad, f:j=>!j.nowActive}],
+    {l:'Still paying %', c:PAL.good, f:j=>j.nowActive && !j.cape});
+  const cols=[PAL.accent,PAL.orange,PAL.good,PAL.bad,PAL.violet,PAL.cyan,PAL.gold];
+  const top=srcs.slice(0,7), rest=new Set(srcs.slice(7));
+  const srcParts=top.map((k,i)=>({l:srcLabel(k)||k, c:cols[i], f:j=>j.src===k}));
+  if(rest.size) srcParts.push({l:'Other sources', c:PAL.muted, f:j=>rest.has(j.src)});
+  srcParts.push({l:'Not answered', c:PAL.dim, f:j=>!j.src});
+  amChart('chAmSrc', B, rows, srcParts, amSrcSel==='all'? {l:'Answered %', c:PAL.text||PAL.muted, f:j=>!!j.src} : null);
+}
 function drawAttribution(){
   const gridCol=rgbaOf(PAL.muted,.1), tickCol=PAL.muted, now=Date.now();
   const inR = t => t>=attrRange.t0 && t<=attrRange.t1;
