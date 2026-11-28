@@ -63,7 +63,12 @@ function saveState(){
 }
 /* seed the settings the app reads at load — exactly what the browser has in localStorage.
    These carry the secrets and must always win over anything restored above. */
-mem.rv_settings=JSON.stringify({key:STRIPE_KEY, binId:BIN_ID, binKey:BIN_KEY, autoRefresh:false});
+/* 28 Nov 2026: jsonbin ran out of requests on 27 Nov. Every 5-minute tick spent ~5 of them (boot pull,
+   pre-publish read, publish, links/profit/email-flag reads), ~1,500 a day. The bridge is read by the morning
+   desk and analysis chats, never by the terminal itself (that reads Supabase), so it is published on the
+   :02 and :32 ticks only. On the other ticks the app gets no jsonbin key at all, so it makes no jsonbin calls. */
+const _bd=new Date(), BRIDGE_TICK = E.BRIDGE==='1' || (_bd.getUTCMinutes()%30 < 5);
+mem.rv_settings=JSON.stringify(BRIDGE_TICK? {key:STRIPE_KEY, binId:BIN_ID, binKey:BIN_KEY, autoRefresh:false} : {key:STRIPE_KEY, autoRefresh:false});
 mem.rv_sb=JSON.stringify({email:SB_EMAIL, password:SB_PASSWORD, remember:true, auto:true});
 function Chart(){ this.destroy=()=>{}; this.resize=()=>{}; this.update=()=>{}; this.data={datasets:[]}; }
 Chart.getChart=()=>null; Chart.register=()=>{};
@@ -112,6 +117,8 @@ Object.assign(ctx,{ fetch:fetchX, setTimeout, clearTimeout, Intl, crypto, Respon
 ctx.window=ctx; ctx.self=ctx; ctx.globalThis=ctx;
 const t0=Date.now(), log=m=>console.log(new Date().toISOString().slice(11,19)+'  '+m);
 try{ vm.runInContext(script, ctx, {timeout:120000}); }catch(e){ console.error('boot failed: '+e.message); process.exit(1); }
+/* without a bin key the app's debounced save would switch to an extra sbPush() racing the explicit one below */
+if(!BRIDGE_TICK){ try{ vm.runInContext('scheduleSync=function(){};', ctx); }catch(e){} }
 
 (async()=>{
   const run=(code)=>vm.runInContext(code, ctx);
@@ -140,7 +147,8 @@ try{ vm.runInContext(script, ctx, {timeout:120000}); }catch(e){ console.error('b
        day) and returns false, and this line ignored the return - so three ticks printed ok:true while
        the bridge sat 45 min stale and nothing in the log said so. Supabase is the source of truth, so a
        bridge miss must not fail the tick; it must be VISIBLE. */
-    log('publishing bridge'); out.bridge=await run('pushSync()');
+    if(!BRIDGE_TICK){ log('bridge publishes on the :02 and :32 ticks only - skipped'); out.bridge='skipped (not a bridge tick)'; }
+    else { log('publishing bridge'); out.bridge=await run('pushSync()'); }
     if(out.bridge===false){
       /* say WHY (pushSync only writes the reason to the status line) and try once more after a
          pause - 23 Sep 2026 the PUT failed from two different runner VMs while the same 473 KB
