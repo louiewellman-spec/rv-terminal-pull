@@ -77,7 +77,7 @@ Chart.getChart=()=>null; Chart.register=()=>{};
 let stripeCalls=0, jsonbinCalls=0, jsonbinBlocked=0;
 /* 28 Nov 2026: 600,000 jsonbin requests went in under three months (packs never reset). Hard ceiling per
    tick, and the count goes in the run log, so a loop can never empty a pack again. */
-const JSONBIN_MAX=Number(E.JSONBIN_MAX)||10;
+const JSONBIN_MAX=Number(E.JSONBIN_MAX)||14;   /* a clean bridge tick makes about 8 */
 const realFetch=globalThis.fetch;
 async function fetchX(url,opt){
   const u=String(url);
@@ -124,8 +124,13 @@ Object.assign(ctx,{ fetch:fetchX, setTimeout, clearTimeout, Intl, crypto, Respon
 ctx.window=ctx; ctx.self=ctx; ctx.globalThis=ctx;
 const t0=Date.now(), log=m=>console.log(new Date().toISOString().slice(11,19)+'  '+m);
 try{ vm.runInContext(script, ctx, {timeout:120000}); }catch(e){ console.error('boot failed: '+e.message); process.exit(1); }
-/* without a bin key the app's debounced save would switch to an extra sbPush() racing the explicit one below */
-if(!BRIDGE_TICK){ try{ vm.runInContext('scheduleSync=function(){};', ctx); }catch(e){} }
+/* 28 Nov 2026 (later): THE jsonbin drain. Every jset() on a synced key calls scheduleSync(), which in the
+   runner queues a full bridge publish 4 s later (a read + a ~500 KB write). A refresh writes dozens of keys
+   over a few minutes, so one tick published the bridge ~50 times: the log showed 102 jsonbin calls in a
+   single run. Only the explicit pushSync() below, after Supabase is saved, is the publish that matters.
+   So the debounced one is switched off for every tick (on non-bridge ticks it would otherwise fall through
+   to an extra sbPush() racing the explicit one). */
+try{ vm.runInContext('scheduleSync=function(){}; try{ clearTimeout(syncTimer); }catch(e){}', ctx); }catch(e){}
 
 (async()=>{
   const run=(code)=>vm.runInContext(code, ctx);
