@@ -1004,10 +1004,24 @@ table.cxt tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--text) 2
 .bm-chg{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
 .bm-chg-d{font-family:var(--mono);font-size:10.5px;color:var(--violet)}
 .bm-chg-t{color:var(--text);margin:4px 0;font-size:13px;line-height:1.45}
+.bm-top .tfbtns+.tfbtns{padding-left:10px;border-left:1px solid var(--line2)}
+.bm-area{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;align-items:start}
+.bm-area[hidden],.bm-goals[hidden]{display:none}
+.bm-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;min-width:0}
+.bm-card.wide{grid-column:1/-1}
+.bm-card h5{font-size:13px;font-weight:600;margin:0 0 8px;color:var(--text);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.bm-card h5 small{font-weight:400;color:var(--dim);font-size:11px}
+.bm-m{display:grid;grid-template-columns:minmax(0,1fr) auto 78px 96px;gap:8px;align-items:baseline;padding:4px 0;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.bm-m:first-of-type{border-top:0}
+.bm-m b{font-size:17px;font-weight:600;color:var(--text);text-align:right}
+.bm-mp{font-size:11px;color:var(--dim);text-align:right;white-space:nowrap}
+.bm-m .chip{justify-self:end}
+.bm-ml{min-width:0}
+.bm-col h4.go{cursor:pointer} .bm-col h4.go:hover{color:var(--text)}
 .dy-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:6px}
 .dy-card b{display:block;font-size:44px;font-weight:600;letter-spacing:-.03em;line-height:1.1;margin:6px 0 4px}
 @media(max-width:1180px){ .bm-flow{grid-template-columns:1fr 1fr;gap:14px} .bm-col+.bm-col::before{display:none} .bm-c1{grid-column:1/-1} .bm-under{grid-template-columns:1fr} .bm-life{grid-template-columns:repeat(4,minmax(0,1fr))} .dy-cards{grid-template-columns:repeat(2,minmax(0,1fr))} }
-@media(max-width:620px){ .bm-flow{grid-template-columns:1fr} .bm-c1{grid-column:auto} .bm-goals{grid-template-columns:1fr} .bm-life{grid-template-columns:1fr} .dy-card b{font-size:34px} .bm-rv{grid-template-columns:50px 38px 54px}
+@media(max-width:620px){ .bm-flow{grid-template-columns:1fr} .bm-c1{grid-column:auto} .bm-goals{grid-template-columns:1fr} .bm-life{grid-template-columns:1fr} .dy-card b{font-size:34px} .bm-area{grid-template-columns:1fr} .bm-m{grid-template-columns:minmax(0,1fr) auto 64px 84px;gap:6px} .bm-top .tfbtns+.tfbtns{padding-left:0;border-left:0} .bm-rv{grid-template-columns:50px 38px 54px}
   .bm-col+.bm-col::before{display:block;content:'\2193';position:static;text-align:center;margin:-6px 0 4px} }
 </style>
 </head>
@@ -1087,11 +1101,13 @@ table.cxt tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--text) 2
   <!-- BUSINESS MODEL · v17.04: the whole business as one flow, read only -->
   <section class="view" id="v-model">
     <div class="bm-top">
-      <div class="tfbtns" id="bmPeriod" style="margin:0"><button data-p="month" class="on">This month</button><button data-p="d30">Last 30 days</button><button data-p="d90">Last 90 days</button></div>
+      <div class="tfbtns" id="bmTabs" style="margin:0"></div>
+      <div class="tfbtns" id="bmPeriod" style="margin:0"><button data-p="d7">Last 7 days</button><button data-p="month" class="on">This month</button><button data-p="d30">Last 30 days</button><button data-p="d90">Last 90 days</button></div>
       <button type="button" class="tfbtn on" id="bmChgToggle">Changes shown</button>
       <span class="sn" id="bmSub" style="margin:0"></span>
     </div>
     <div class="bm-goals" id="bmGoals"></div>
+    <div id="bmOverview">
     <div class="bm-flow" id="bmFlow">
       <div class="bm-col bm-c1"><h4>1 · Channels</h4><div id="bmChannels"></div></div>
       <div class="bm-col"><h4>2 · Free Discord</h4><div id="bmFree"></div></div>
@@ -1104,6 +1120,8 @@ table.cxt tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--text) 2
       <div class="bm-gets"><h4>What members get</h4><div id="bmGets"></div></div>
     </div>
     <div class="bm-other" id="bmOther"></div>
+    </div>
+    <div class="bm-area" id="bmArea" hidden></div>
   </section>
 
   <section class="view" id="v-command">
@@ -2656,7 +2674,7 @@ async function stripeAll(path, params, maxPages, label){
   }
   return out;
 }
-const BUILD = 'v17.06';
+const BUILD = 'v17.07';
 const ROSTER_BIN='6a92d90dda38895dfe1ff992';   /* dedicated roster bin — see record.rosterBin */
 const LEGACY_BINS_UNTIL=Date.UTC(2026,8,9);   /* v15.18: roster/botlinks/profit ride z in the main bundle; old bins stay readable until 9 Sep 2026 */
 const EMAILFLAGS_BIN='6a987bf7da38895dfe30ee33'; /* {emails:{email:{b,s,l,c}}} pushed by rv-emails/push_email_flags.py */
@@ -13396,9 +13414,18 @@ function bmChannelOf(name){
 }
 function bmPeriod(pk, now){
   const n=(now==null? Date.now() : now), d=new Date(n);
+  if(pk==='d7') return {k:'d7', t0:n-7*D, t1:n, label:'last 7 days'};
   if(pk==='d30') return {k:'d30', t0:n-30*D, t1:n, label:'last 30 days'};
   if(pk==='d90') return {k:'d90', t0:n-90*D, t1:n, label:'last 90 days'};
   return {k:'month', t0:Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1), t1:n, label:d.toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})+' so far'};
+}
+/* v17.07 — Louie, 28 Nov: "show the links people join from vs the previous period, eg 7 days compares to the
+   7 days before that". The period before: the same number of days straight before; for "this month", last
+   month up to the same day. */
+function bmPrevPeriod(P){
+  if(P.k==='month'){ const d=new Date(P.t0), a=Date.UTC(d.getUTCFullYear(), d.getUTCMonth()-1, 1);
+    return {k:'prev', t0:a, t1:Math.min(a+(P.t1-P.t0), P.t0-1), label:new Date(a).toLocaleDateString('en-GB',{month:'long',timeZone:'UTC'})+' to the same day'}; }
+  const len=P.t1-P.t0; return {k:'prev', t0:P.t0-len, t1:P.t0, label:'the '+Math.round(len/D)+' days before'};
 }
 /* one row per paid spell of a customer: the same merged intervals coachJoinsAll / coachCancelsAll walk */
 let _bmSp=null, _bmSpSrc=null;
@@ -13453,8 +13480,8 @@ function bmEmailCounts(P){
 function bmJournal(){ const j=S.emailFlags&&S.emailFlags.journal; return Array.isArray(j)? j : null; }
 function bmChangesFor(keys){ const j=bmJournal(); if(!j) return [];
   const set=new Set([].concat(keys)); return j.filter(c=>c && set.has(c.st)).sort((a,b)=>String(b.date).localeCompare(String(a.date))); }
-function bmBuild(pk, now0){
-  const now=(now0==null? Date.now() : now0), P=bmPeriod(pk, now), inP=t=>t>=P.t0 && t<P.t1+1;
+function bmBuild(pk, now0, Pover){
+  const now=(now0==null? Date.now() : now0), P=Pover||bmPeriod(pk, now), inP=t=>t>=P.t0 && t<P.t1+1;
   const m=lastM||{}, spells=bmSpells(), tOf=x=>x.tier||tierOf(null,x.monthly);
   const out={P, now};
   /* ---- joins and cancels: the page-wide totals ---- */
@@ -13521,12 +13548,13 @@ function bmBuild(pk, now0){
   let elog=[]; try{ elog=emailLogRows(); }catch(e){}
   const offerBy={}; elog.forEach(r=>{ if(!/^(ELITE|ONBOARD-D60-ELITE|WB-ELITE)/i.test(String(r.c||''))) return; const e=String(r.e||'').toLowerCase(), t=Date.parse(String(r.d||'').slice(0,10)+'T00:00:00Z'); if(e && isFinite(t)) (offerBy[e]=offerBy[e]||[]).push(t); });
   const offered=(list,t)=>list.some(x=>(offerBy[String(x.cemail||'').toLowerCase()]||[]).some(o=>o<=t+D && o>=t-45*D));
-  const E={now:0, in:{free:0, paid:0, join:0, back:0}, inN:0, outLeft:{early:0, late:0}, outPro:{early:0, late:0}, outN:0, atStart:0};
+  const E={now:0, in:{free:0, paid:0, join:0, back:0}, inN:0, outLeft:{early:0, late:0}, outPro:{early:0, late:0}, outN:0, atStart:0, atEnd:0};
   Object.keys(byC).forEach(k=>{ const list=byC[k][0].list, ivs=bmEliteIvs(list); if(!ivs.length) return;
     const firstEver=Math.min.apply(null, byC[k].map(sp=>sp.s));
     ivs.forEach(iv=>{
       if(iv[0]<=now && iv[1]===Infinity) E.now++;
       if(iv[0]<=P.t0 && iv[1]>P.t0) E.atStart++;
+      if(iv[0]<=P.t1 && iv[1]>P.t1) E.atEnd++;
       if(inP(iv[0]) && iv[0]<=now){ E.inN++;
         const up=(upBy[k]||[]).filter(r=>Math.abs(r.t-iv[0])<=3*D)[0];
         const wasPro=!!up || list.some(x=>stripePaidAt(x, iv[0]-D) && subTierAt(x, iv[0]-D)!=='elite');
@@ -13592,8 +13620,71 @@ function bmGoalsHtml(G){
     +tile(G.monthName+' · cancels', C.n, 'of under '+C.goal, live? (C.room>0? 'room for '+C.room+' more · '+one(C.cap)+' a day' : 'over the line by '+(1-C.room)) : 'final', chip(C.ahead, C.ahead? 'ahead' : 'behind'))
     +tile(G.monthName+' · Elite', E.n, 'of '+E.goal, live? (E.need>0? 'needs +'+E.need+' net by month end · started at '+G.eliteStart : 'goal reached') : 'final', chip(E.ahead, E.ahead? 'ahead' : 'behind'));
 }
-let bmPk='month', bmShowChg=true;
-try{ bmPk=localStorage.getItem('rv_bmperiod')||'month'; bmShowChg=localStorage.getItem('rv_bmchg')!=='0'; }catch(e){}
+let bmPk='month', bmShowChg=true, bmTab='flow';
+try{ bmPk=localStorage.getItem('rv_bmperiod')||'month'; bmShowChg=localStorage.getItem('rv_bmchg')!=='0'; bmTab=localStorage.getItem('rv_bmtab')||'flow'; }catch(e){}
+const BM_TABS=[['flow','Overview'],['acq','Acquisition'],['free','Free Discord'],['pro','Pro'],['elite','Elite'],['leave','Leaving']];
+/* change against the period before. goodUp: true = more is good, false = fewer is good, null = neither */
+function bmDelta(cur, prev, goodUp, pts){
+  if(cur==null || prev==null) return '<span class="chip flat">&middot;</span>';
+  const d=Math.round((cur-prev)*10)/10; if(!d) return '<span class="chip flat">same</span>';
+  const up=d>0, cls=goodUp==null? 'flat' : (up===goodUp? 'up' : 'down');
+  const rel=(!pts && prev>=5)? ' &middot; '+(up?'+':'\u2212')+Math.abs(Math.round(d/prev*100))+'%' : '';
+  return '<span class="chip '+cls+'">'+(up?'+':'\u2212')+Math.abs(d)+(pts? ' pts' : '')+rel+'</span>';
+}
+function bmM(label, cur, prev, goodUp, o){
+  o=o||{}; const f=v=>v==null? (o.na||BM_NT) : (Number(v).toLocaleString('en-GB')+(o.suf||''));
+  return '<div class="bm-m"><span class="bm-ml">'+label+'</span><b class="num">'+f(cur)+'</b><span class="bm-mp">'+(o.single? '' : 'before '+(prev==null? '&middot;' : f(prev)))+'</span>'+(o.single? '<span></span>' : bmDelta(cur, prev, goodUp, o.pts))+'</div>';
+}
+function bmCard(title, body, key, cls){ return '<div class="bm-card'+(key? ' clickable' : '')+(cls? ' '+cls : '')+'"'+(key? ' data-bm="'+key+'"' : '')+'><h5>'+title+'</h5>'+body+'</div>'; }
+function bmAutoCmp(k, A, B){ const list=BM_AUTO[k]||[]; if(!list.length) return '';
+  return list.map(a=>{ const n=A.email(a), p=B.email(a); return n==null? '<div class="bm-m"><span class="bm-ml">'+esc(a.l)+'</span><b></b><span class="bm-mp"></span><span></span></div>' : bmM(esc(a.l)+' <small>sent</small>', n, p, null); }).join(''); }
+function bmAreaHtml(tab, A, B){
+  const out=[], per100=c=>c.per100, chB=k=>B.channels.find(c=>c.k===k)||{};
+  if(tab==='acq'){
+    out.push(bmCard('All joins', bmM('Discord joins', A.free.joins, B.free.joins, true)+bmM('Paid joins', A.joins, B.joins, true)+bmM('&middot; first time', A.firstTime, B.firstTime, true)+bmM('&middot; came back', A.back, B.back, true)
+      +bmM('Paid per 100 Discord joins', A.free.joins? Math.round(A.joins/A.free.joins*1000)/10 : null, B.free.joins? Math.round(B.joins/B.free.joins*1000)/10 : null, true, {pts:true})));
+    A.channels.forEach(c=>{ const p=chB(c.k), back=c.k==='back', na=back? {na:'&middot;'} : {};
+      out.push(bmCard(esc(c.l)+(c.off? ' <i class="bm-off">off</i>' : '')+' <small>'+esc(c.n||'')+'</small>',
+        (back? '' : bmM('Discord joins', c.joins, p.joins, true))+bmM(back? 'Came back and paid' : 'Went on to pay', c.paid, p.paid, true)
+        +(back? '' : bmM('Paid per 100 joins', c.per100, p.per100, true, {pts:true}))+bmMarks('ch:'+c.k, 2), 'ch:'+c.k)); });
+    const own={}; A.channels.forEach(c=>Object.keys(c.names).forEach(n=>{ (own[n]=own[n]||{a:0,b:0}).a+=c.names[n]; }));
+    B.channels.forEach(c=>Object.keys(c.names).forEach(n=>{ (own[n]=own[n]||{a:0,b:0}).b+=c.names[n]; }));
+    const owners=Object.keys(own).sort((x,y)=>own[y].a-own[x].a);
+    out.push(bmCard('Joins by who owns the link', owners.length? owners.map(n=>bmM(esc(n==='other'? 'other members' : n), own[n].a, A.joinsTracked && B.joinsTracked? own[n].b : null, true)).join('') : '<div class="sn">'+BM_NT+' for this period</div>'));
+    const co={}; A.checkout.forEach(x=>{ (co[x.l]=co[x.l]||{a:0,b:0}).a=x.n; }); B.checkout.forEach(x=>{ (co[x.l]=co[x.l]||{a:0,b:0}).b=x.n; });
+    out.push(bmCard('Checkout answer <small>where paying joiners say they heard about us</small>', Object.keys(co).sort((x,y)=>co[y].a-co[x].a).map(l=>bmM(esc(l), co[l].a, co[l].b, l==='Not answered'? null : true)).join('')||'<div class="sn">no paid joins in this period</div>', 'checkout'));
+  }else if(tab==='free'){ const F=A.free, G=B.free, days=Math.max(1,(A.P.t1-A.P.t0)/D), daysB=Math.max(1,(B.P.t1-B.P.t0)/D);
+    out.push(bmCard('Free Discord', bmM('Members now', F.members, null, null, {single:true})+bmM('Joined', F.joins, G.joins, true)
+      +bmM('Joins a day', F.joins==null? null : Math.round(F.joins/days*10)/10, G.joins==null? null : Math.round(G.joins/daysB*10)/10, true)
+      +bmM('Paid within 30 days', F.paid30, G.paid30, true, {suf:'%', pts:true})+bmM('&middot; payers in that group', F.cohPaid, G.cohPaid, true)+bmM('&middot; joiners in that group', F.cohJoins, G.cohJoins, null)
+      +'<div class="sn" style="margin-top:6px">Paid within 30 days uses the joins from 30 days earlier ('+esc(F.cohFrom)+' to '+esc(F.cohTo)+'), the newest that have had their 30 days.</div>'+bmMarks('free', 3), 'free'));
+    out.push(bmCard('Went on to pay, by link', A.channels.filter(c=>c.k!=='back').map(c=>bmM(esc(c.l), c.paid, chB(c.k).paid, true)).join('')));
+    out.push(bmCard('What we do here', bmAutoHtml('free', A)));
+  }else if(tab==='pro'){
+    out.push(bmCard('Pro <small>£18 first month, £28 a month, £72 quarterly</small>', bmM('Pro now', A.pro.now, null, null, {single:true})+bmM('New Pro', A.pro.isNew, B.pro.isNew, true)+bmM('Left from Pro', A.pro.left, B.pro.left, false)
+      +bmM('Net', A.pro.isNew-A.pro.left, B.pro.isNew-B.pro.left, true)+bmMarks('pro', 3), 'pro'));
+    A.stages.forEach(s=>{ const p=B.stages.find(x=>x.k===s.k)||{};
+      out.push(bmCard(esc(s.l)+(s.worst? ' <i class="bm-worst">worst</i>' : '')+' <small>'+esc(s.n)+'</small>', bmM('In it now', s.now, null, null, {single:true})+bmM('Left from it', s.left, p.left, false)
+        +bmM('Passed through', s.seen, p.seen, null)+bmM('Rate', s.rate, p.rate, false, {suf:'%', pts:true, na:'&middot;'})+bmAutoCmp(s.k, A, B)+bmMarks('pro:'+s.k, 3), 'st:'+s.k)); });
+  }else if(tab==='elite'){ const E=A.elite, F=B.elite, all=x=>x.outLeft.early+x.outLeft.late+x.outPro.early+x.outPro.late;
+    out.push(bmCard('Elite <small>£60 a month</small>', bmM('Elite now', E.now, null, null, {single:true})+bmM('At the end of the period', E.atEnd, F.atEnd, true)+bmM('Moved on to Elite', E.inN, F.inN, true)+bmM('Left Elite', E.outN, F.outN, false)
+      +bmM('Net', E.inN-E.outN, F.inN-F.outN, true)+bmMarks('elite', 3), 'elite'));
+    out.push(bmCard('How they got there', bmM('From Pro, after the free month offer', E.in.free, F.in.free, true)+bmM('From Pro, no offer first', E.in.paid, F.in.paid, true)+bmM('Straight join', E.in.join, F.in.join, true)+bmM('Came back straight to Elite', E.in.back, F.in.back, true)));
+    out.push(bmCard('Who left', bmM('First nine weeks on Elite', E.outLeft.early+E.outPro.early, F.outLeft.early+F.outPro.early, false)+bmM('&middot; gone', E.outLeft.early, F.outLeft.early, false)+bmM('&middot; back to Pro', E.outPro.early, F.outPro.early, false)
+      +bmM('After nine weeks', E.outLeft.late+E.outPro.late, F.outLeft.late+F.outPro.late, false)+bmM('&middot; gone', E.outLeft.late, F.outLeft.late, false)+bmM('&middot; back to Pro', E.outPro.late, F.outPro.late, false)));
+    out.push(bmCard('What we do here', bmAutoCmp('elite', A, B)));
+  }else if(tab==='leave'){ const L=A.leave, M=B.leave;
+    out.push(bmCard('Leaving and coming back', bmM('Cancels, failed cards included', L.cancels, M.cancels, false)+bmM('&middot; from Pro', A.pro.left, B.pro.left, false)+bmM('&middot; from Elite', L.cancels-A.pro.left, M.cancels-B.pro.left, false)
+      +bmM('Came back', L.back, M.back, true)+bmM('Joins for every 10 cancels', L.cancels? Math.round(A.joins/L.cancels*100)/10 : null, M.cancels? Math.round(B.joins/M.cancels*100)/10 : null, true)+bmMarks('leave', 3), 'leave'));
+    const rs={}; L.reasons.forEach(r=>{ (rs[r.l]=rs[r.l]||{a:0,b:0}).a=r.n; }); M.reasons.forEach(r=>{ (rs[r.l]=rs[r.l]||{a:0,b:0}).b=r.n; });
+    out.push(bmCard('Top cancel reasons <small>'+L.gave+' of '+L.asked+' gave one</small>', Object.keys(rs).sort((x,y)=>rs[y].a-rs[x].a).map(l=>bmM(esc(l), rs[l].a, rs[l].b, false)).join('')||'<div class="sn">'+BM_NT+'</div>'));
+    const vs={}; L.via.forEach(v=>{ (vs[v.l]=vs[v.l]||{a:0,b:0}).a=v.n; }); M.via.forEach(v=>{ (vs[v.l]=vs[v.l]||{a:0,b:0}).b=v.n; });
+    out.push(bmCard('Came back after which email', Object.keys(vs).map(l=>bmM(esc(l), vs[l].a, vs[l].b, true)).join('')+bmM('No win-back email first', L.viaNone, M.viaNone, null)));
+    out.push(bmCard('Where Pro members leave', A.stages.map(s=>bmM(esc(s.l), s.left, (B.stages.find(x=>x.k===s.k)||{}).left, false)).join('')));
+    out.push(bmCard('What we do here', bmAutoCmp('leave', A, B)));
+  }
+  return out.join('');
+}
 const BM_NT='<span class="bm-nt">not tracked yet</span>';
 function bmMarks(keys, max){
   if(!bmShowChg) return ''; const cs=bmChangesFor(keys); if(!cs.length) return '';
@@ -13613,13 +13704,21 @@ function bmAutoHtml(k, D0){
 let _bmD=null;
 function drawModelPage(){
   const root=document.getElementById('bmFlow'); if(!root || !lastM) return;
+  if(!BM_TABS.some(t=>t[0]===bmTab)) bmTab='flow';
   const Dm=_bmD=bmBuild(bmPk), G=bmGoals(), n0=v=>v==null? BM_NT : Number(v).toLocaleString('en-GB');
+  const Pp=bmPrevPeriod(Dm.P), Dp=bmBuild(null, Dm.now, Pp);
+  const tb=document.getElementById('bmTabs');
+  if(tb){ tb.innerHTML=BM_TABS.map(t=>'<button type="button" data-t="'+t[0]+'"'+(t[0]===bmTab? ' class="on"' : '')+'>'+t[1]+'</button>').join('');
+    tb.querySelectorAll('button').forEach(b=> b.onclick=()=>{ bmTab=b.dataset.t; try{ localStorage.setItem('rv_bmtab', bmTab); }catch(e){} drawModelPage(); }); }
+  { const ov=document.getElementById('bmOverview'), ar=document.getElementById('bmArea');
+    if(ov) ov.hidden=bmTab!=='flow'; if(ar){ ar.hidden=bmTab==='flow'; ar.innerHTML=bmTab==='flow'? '' : bmAreaHtml(bmTab, Dm, Dp); } }
   const set=(id,h)=>{ const e=document.getElementById(id); if(e) e.innerHTML=h; };
   document.querySelectorAll('#bmPeriod button').forEach(b=>{ b.classList.toggle('on', b.dataset.p===bmPk);
     b.onclick=()=>{ bmPk=b.dataset.p; try{ localStorage.setItem('rv_bmperiod', bmPk); }catch(e){} drawModelPage(); }; });
   const tg=document.getElementById('bmChgToggle'); if(tg){ tg.classList.toggle('on', bmShowChg); tg.textContent=bmShowChg? 'Changes shown' : 'Changes hidden';
     tg.onclick=()=>{ bmShowChg=!bmShowChg; try{ localStorage.setItem('rv_bmchg', bmShowChg? '1':'0'); }catch(e){} drawModelPage(); }; }
-  set('bmSub', Dm.P.label+' · '+Dm.joins+' joined or came back · '+Dm.cancels+' left'+(bmJournal()? '' : ' · changes: not tracked yet'));
+  set('bmSub', Dm.P.label+(bmTab==='flow'? '' : ' against '+Pp.label)+' · '+Dm.joins+' joined or came back · '+Dm.cancels+' left'+(bmJournal()? '' : ' · changes: not tracked yet'));
+  const gl=document.getElementById('bmGoals'); if(gl) gl.hidden=bmTab!=='flow';
   set('bmGoals', bmGoalsHtml(G));
   /* 1 channels */
   const chRows=Dm.channels.map(c=>'<div class="bm-row clickable" data-bm="ch:'+c.k+'"><span class="bm-rn">'+esc(c.l)+(c.off? ' <i class="bm-off">off</i>' : '')+'</span>'
@@ -13665,6 +13764,8 @@ function drawModelPage(){
   view.querySelectorAll('[data-bmchg]').forEach(b=> b.onclick=ev=>{ ev.stopPropagation(); const c=(bmJournal()||[]).find(x=>x.id===b.dataset.bmchg); if(c) openModal('<h2>Change</h2>'+bmChangeHtml(c)); });
   view.querySelectorAll('[data-bmchgs]').forEach(b=> b.onclick=ev=>{ ev.stopPropagation(); const cs=bmChangesFor(b.dataset.bmchgs.split(',')); openModal('<h2>Changes · '+cs.length+'</h2>'+cs.map(bmChangeHtml).join('')); });
   view.querySelectorAll('[data-bm]').forEach(b=> b.onclick=()=>bmDetail(b.dataset.bm));
+  /* a column heading opens that area's own page */
+  ['acq','free','pro','elite','leave'].forEach((t,i)=>{ const h=view.querySelectorAll('.bm-flow .bm-col h4')[i]; if(!h) return; h.classList.add('go'); h.title='Open this area'; h.onclick=()=>{ bmTab=t; try{ localStorage.setItem('rv_bmtab', bmTab); }catch(e){} drawModelPage(); }; });
   try{ enhanceInteractive(view); }catch(e){}
 }
 function bmDetail(key){
