@@ -2674,7 +2674,7 @@ async function stripeAll(path, params, maxPages, label){
   }
   return out;
 }
-const BUILD = 'v17.07';
+const BUILD = 'v17.08';
 const ROSTER_BIN='6a92d90dda38895dfe1ff992';   /* dedicated roster bin — see record.rosterBin */
 const LEGACY_BINS_UNTIL=Date.UTC(2026,8,9);   /* v15.18: roster/botlinks/profit ride z in the main bundle; old bins stay readable until 9 Sep 2026 */
 const EMAILFLAGS_BIN='6a987bf7da38895dfe30ee33'; /* {emails:{email:{b,s,l,c}}} pushed by rv-emails/push_email_flags.py */
@@ -13645,8 +13645,9 @@ function bmAreaHtml(tab, A, B){
       +bmM('Paid per 100 Discord joins', A.free.joins? Math.round(A.joins/A.free.joins*1000)/10 : null, B.free.joins? Math.round(B.joins/B.free.joins*1000)/10 : null, true, {pts:true})));
     A.channels.forEach(c=>{ const p=chB(c.k), back=c.k==='back', na=back? {na:'&middot;'} : {};
       out.push(bmCard(esc(c.l)+(c.off? ' <i class="bm-off">off</i>' : '')+' <small>'+esc(c.n||'')+'</small>',
-        (back? '' : bmM('Discord joins', c.joins, p.joins, true))+bmM(back? 'Came back and paid' : 'Went on to pay', c.paid, p.paid, true)
-        +(back? '' : bmM('Paid per 100 joins', c.per100, p.per100, true, {pts:true}))+bmMarks('ch:'+c.k, 2), 'ch:'+c.k)); });
+        (!back && c.joins==null && c.paid==null? '<div class="sn">'+BM_NT+(c.k==='vinted'? ' · a bot-made link, counted inside TikTok ads for now' : '')+'</div>'
+          : (back? '' : bmM('Discord joins', c.joins, p.joins, true))+bmM(back? 'Came back and paid' : 'Went on to pay', c.paid, p.paid, true)
+            +(back? '' : bmM('Paid per 100 joins', c.per100, p.per100, true, {pts:true, na:(c.joins===0? '&middot;' : null)})))+bmMarks('ch:'+c.k, 2), 'ch:'+c.k)); });
     const own={}; A.channels.forEach(c=>Object.keys(c.names).forEach(n=>{ (own[n]=own[n]||{a:0,b:0}).a+=c.names[n]; }));
     B.channels.forEach(c=>Object.keys(c.names).forEach(n=>{ (own[n]=own[n]||{a:0,b:0}).b+=c.names[n]; }));
     const owners=Object.keys(own).sort((x,y)=>own[y].a-own[x].a);
