@@ -74,10 +74,17 @@ function Chart(){ this.destroy=()=>{}; this.resize=()=>{}; this.update=()=>{}; t
 Chart.getChart=()=>null; Chart.register=()=>{};
 
 /* ---- fetch: real, except a dry run answers Stripe from an export ---- */
-let stripeCalls=0;
+let stripeCalls=0, jsonbinCalls=0, jsonbinBlocked=0;
+/* 28 Nov 2026: 600,000 jsonbin requests went in under three months (packs never reset). Hard ceiling per
+   tick, and the count goes in the run log, so a loop can never empty a pack again. */
+const JSONBIN_MAX=Number(E.JSONBIN_MAX)||10;
 const realFetch=globalThis.fetch;
 async function fetchX(url,opt){
   const u=String(url);
+  if(u.startsWith('https://api.jsonbin.io')){
+    if(jsonbinCalls>=JSONBIN_MAX){ jsonbinBlocked++; return new Response(JSON.stringify({message:'runner jsonbin ceiling'}),{status:429,headers:{'content-type':'application/json'}}); }
+    jsonbinCalls++;
+  }
   if(u.startsWith('https://api.stripe.com')){ stripeCalls++;
     if(!fake) return realFetch(url,opt);
     const ex=JSON.parse(fs.readFileSync(fake,'utf8'));
@@ -160,6 +167,7 @@ if(!BRIDGE_TICK){ try{ vm.runInContext('scheduleSync=function(){};', ctx); }catc
       if(out.bridge===false){ out.bridgeError=run("(document.getElementById('syncStatus')||{}).textContent||''"); log('::warning::bridge publish failed again: '+out.bridgeError+' - Supabase is current, the bridge is stale until the next tick'); }
       else log('bridge published on the retry');
     }
+    out.jsonbinCalls=jsonbinCalls; if(jsonbinBlocked) out.jsonbinBlocked=jsonbinBlocked;
     out.weekly=run('(function(){ try{ const W=weeklyState(); return {week:W.weekStart, locked:!!(W.locked&&W.locked.lockedAt)}; }catch(e){ return {err:e.message}; } })()');
     out.ok=true;
   }catch(e){ out.ok=false; out.error=e.message; out.stack=String(e.stack||'').split('\n').slice(0,4).join(' | '); }
