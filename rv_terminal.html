@@ -969,7 +969,7 @@ table.cxt tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--text) 2
 .bm-rowh,.bm-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
 .bm-rowh{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);padding:0 12px 4px}
 .bm-rv{display:grid;grid-template-columns:64px 44px 64px;gap:6px;text-align:right}
-.bm-rv i{font-style:normal} .bm-rv b{font-weight:600}
+.bm-rv i{font-style:normal} .bm-rv b{font-weight:600} .bm-rv.one{display:block;white-space:nowrap}
 .bm-row{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 12px;margin-bottom:5px;font-size:12.5px}
 .bm-rn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 .bm-row .bm-marks{grid-column:1/-1;margin-top:2px}
@@ -2656,7 +2656,7 @@ async function stripeAll(path, params, maxPages, label){
   }
   return out;
 }
-const BUILD = 'v17.04';
+const BUILD = 'v17.05';
 const ROSTER_BIN='6a92d90dda38895dfe1ff992';   /* dedicated roster bin — see record.rosterBin */
 const LEGACY_BINS_UNTIL=Date.UTC(2026,8,9);   /* v15.18: roster/botlinks/profit ride z in the main bundle; old bins stay readable until 9 Sep 2026 */
 const EMAILFLAGS_BIN='6a987bf7da38895dfe30ee33'; /* {emails:{email:{b,s,l,c}}} pushed by rv-emails/push_email_flags.py */
@@ -13346,13 +13346,17 @@ function drawProjectsPage(){
    the Daily page and the Command tiles count the same people. A failed card is a cancel (one number). */
 const BM_GOALS={month:'2026-12', joins:150, cancels:150, elite:200};
 const BM_STAGES=[
-  {k:'m1', l:'Month 1', a:0, b:29, n:'day 0 to the first £28 charge'},
-  {k:'r1', l:'First renewal', a:30, b:36, n:'days 30 to 36'},
-  {k:'m2', l:'Month 2', a:37, b:59, n:'days 37 to 59'},
-  {k:'r2', l:'Second renewal', a:60, b:66, n:'days 60 to 66'},
+  {k:'m1', l:'Month 1', a:0, b:27, n:'day 0 to the first £28 charge'},
+  {k:'r1', l:'First renewal', a:28, b:36, n:'days 28 to 36'},
+  {k:'m2', l:'Month 2', a:37, b:57, n:'days 37 to 57'},
+  {k:'r2', l:'Second renewal', a:58, b:66, n:'days 58 to 66'},
   {k:'m3', l:'Month 3', a:67, b:96, n:'days 67 to 96'},
   {k:'m46', l:'Months 4 to 6', a:97, b:180, n:'days 97 to 180'},
   {k:'m6', l:'Past 6 months', a:181, b:Infinity, n:'day 181 on'}];
+/* Days are ROUNDED, and each renewal window opens two days early. A member who lapses at the first £28
+   charge has had 29.9 days (or 28 after a February join); floor() and a hard day-30 line put them in
+   "Month 1", which is exactly the 30/31-day flip the churn groups were built to avoid. */
+function bmDays(ms){ return Math.max(0, Math.round(ms/D)); }
 function bmStageOf(days){ for(let i=0;i<BM_STAGES.length;i++){ if(days>=BM_STAGES[i].a && days<=BM_STAGES[i].b) return BM_STAGES[i].k; } return days<0? 'm1' : 'm6'; }
 /* what we do to a member at each point. `tag` = the campaign prefix in the email log, so the box can
    show how many went out in the period; no tag = not an email the log can count */
@@ -13495,13 +13499,13 @@ function bmBuild(pk, now0){
   const tierNow=new Map(); open.forEach(sp=>tierNow.set(sp, sp.list.filter(x=>stripePaidAt(x,now)).some(x=>tOf(x)==='elite')? 'elite' : 'pro'));
   const proNow=open.filter(sp=>tierNow.get(sp)==='pro'), eliteOpen=open.filter(sp=>tierNow.get(sp)==='elite');
   const st={}; BM_STAGES.forEach(s=>{ st[s.k]={k:s.k, l:s.l, n:s.n, now:0, left:0, seen:0}; });
-  proNow.forEach(sp=>{ st[bmStageOf(Math.floor((now-sp.s)/D))].now++; });
+  proNow.forEach(sp=>{ st[bmStageOf(bmDays(now-sp.s))].now++; });
   const proEnds=ends.filter(sp=>sp.tierEnd==='pro');
-  const leftSet=new Map(); proEnds.forEach(sp=>{ const k=bmStageOf(Math.floor(((sp.accEnd||sp.e)-sp.s)/D)); st[k].left++; leftSet.set(sp,k); });
+  const leftSet=new Map(); proEnds.forEach(sp=>{ const k=bmStageOf(bmDays((sp.accEnd||sp.e)-sp.s)); st[k].left++; leftSet.set(sp,k); });
   /* who passed through each stage in the period (was in it for at least a moment), Pro at the time */
   spells.forEach(sp=>{ if(sp.noEvent) return; const end=(sp.e===Infinity)? now : (sp.accEnd||sp.e);
     BM_STAGES.forEach(s=>{ if(leftSet.get(sp)===s.k){ st[s.k].seen++; return; }
-      const a=Math.max(sp.s+s.a*D, P.t0), b=Math.min(sp.s+(s.b===Infinity? 1e9 : s.b+1)*D, end, P.t1);
+      const a=Math.max(sp.s+Math.max(0,s.a-.5)*D, P.t0), b=Math.min(sp.s+(s.b===Infinity? 1e9 : s.b+.5)*D, end, P.t1);
       if(!(b>a)) return; if(bmTierAt(sp, a+1000)!=='pro') return; st[s.k].seen++; }); });
   let worst=null;
   out.stages=BM_STAGES.map(s=>{ const o=st[s.k]; o.rate=o.seen? Math.round(o.left/o.seen*1000)/10 : null;
@@ -13510,7 +13514,8 @@ function bmBuild(pk, now0){
   out.pro={now:proNow.length, isNew:starts.filter(sp=>bmTierAt(sp, sp.s+3600000)==='pro').length, left:proEnds.length};
   /* ---- 4. Elite ---- */
   let upRows=[]; try{ upRows=upgradeView().rows; }catch(e){}
-  const upBy={}; upRows.forEach(r=>{ (upBy[r.key]=upBy[r.key]||[]).push(r); });
+  const ckOf={}; (S.subs||[]).forEach(x=>{ if(x&&x.cust) ckOf[x.cust]=custKey(x); });
+  const upBy={}; upRows.forEach(r=>{ const k2=ckOf[r.key]||r.key; (upBy[k2]=upBy[k2]||[]).push(r); });
   const byC={}; spells.forEach(sp=>{ (byC[sp.k]=byC[sp.k]||[]).push(sp); });
   const E={now:0, in:{free:0, paid:0, unsure:0, join:0, back:0}, inN:0, outLeft:{early:0, late:0}, outPro:{early:0, late:0}, outN:0, atStart:0};
   Object.keys(byC).forEach(k=>{ const list=byC[k][0].list, ivs=bmEliteIvs(list); if(!ivs.length) return;
@@ -13522,7 +13527,7 @@ function bmBuild(pk, now0){
         const up=(upBy[k]||[]).filter(r=>Math.abs(r.t-iv[0])<=3*D)[0];
         if(up) E.in[up.type==='free'? 'free' : up.type==='paid'? 'paid' : 'unsure']++;
         else if(Math.abs(firstEver-iv[0])<=D) E.in.join++;
-        else if(list.some(x=>tOf(x)!=='elite' && stripePaidAt(x, iv[0]-D))) E.in.unsure++;
+        else if(list.some(x=>stripePaidAt(x, iv[0]-D) && subTierAt(x, iv[0]-D)!=='elite')) E.in.unsure++;
         else E.in.back++; }
       if(iv[1]!==Infinity && inP(iv[1])){ E.outN++;
         const chk=Math.min(now, iv[1]+3*D), stayed=list.some(x=>stripePaidAt(x, chk));
@@ -13614,7 +13619,8 @@ function drawModelPage(){
   set('bmGoals', bmGoalsHtml(G));
   /* 1 channels */
   const chRows=Dm.channels.map(c=>'<div class="bm-row clickable" data-bm="ch:'+c.k+'"><span class="bm-rn">'+esc(c.l)+(c.off? ' <i class="bm-off">off</i>' : '')+'</span>'
-    +'<span class="bm-rv"><b class="num">'+(c.k==='back'? '<span class="bm-dash">&middot;</span>' : n0(c.joins))+'</b><b class="num">'+n0(c.paid)+'</b><b class="num">'+(c.per100==null? (c.k==='back'? '<span class="bm-dash">&middot;</span>' : (c.joins==null||c.paid==null? BM_NT : '0')) : c.per100)+'</b></span>'
+    +(c.k!=='back' && c.joins==null && c.paid==null? '<span class="bm-rv one">'+BM_NT+'</span>'
+      : '<span class="bm-rv"><b class="num">'+(c.k==='back'? '<span class="bm-dash">&middot;</span>' : n0(c.joins))+'</b><b class="num">'+n0(c.paid)+'</b><b class="num">'+(c.per100==null? (c.k==='back'? '<span class="bm-dash">&middot;</span>' : (c.joins==null||c.paid==null? BM_NT : '0')) : c.per100)+'</b></span>')
     +bmMarks('ch:'+c.k, 1)+'</div>').join('');
   const co=Dm.checkout.slice(0,7).map(x=>esc(x.l)+' <b class="num">'+x.n+'</b>').join(' · ');
   set('bmChannels', '<div class="bm-rowh"><span>Channel</span><span class="bm-rv"><i>Joins</i><i>Paid</i><i>per 100</i></span></div>'+chRows
