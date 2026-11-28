@@ -2656,7 +2656,7 @@ async function stripeAll(path, params, maxPages, label){
   }
   return out;
 }
-const BUILD = 'v17.05';
+const BUILD = 'v17.06';
 const ROSTER_BIN='6a92d90dda38895dfe1ff992';   /* dedicated roster bin — see record.rosterBin */
 const LEGACY_BINS_UNTIL=Date.UTC(2026,8,9);   /* v15.18: roster/botlinks/profit ride z in the main bundle; old bins stay readable until 9 Sep 2026 */
 const EMAILFLAGS_BIN='6a987bf7da38895dfe30ee33'; /* {emails:{email:{b,s,l,c}}} pushed by rv-emails/push_email_flags.py */
@@ -13517,7 +13517,11 @@ function bmBuild(pk, now0){
   const ckOf={}; (S.subs||[]).forEach(x=>{ if(x&&x.cust) ckOf[x.cust]=custKey(x); });
   const upBy={}; upRows.forEach(r=>{ const k2=ckOf[r.key]||r.key; (upBy[k2]=upBy[k2]||[]).push(r); });
   const byC={}; spells.forEach(sp=>{ (byC[sp.k]=byC[sp.k]||[]).push(sp); });
-  const E={now:0, in:{free:0, paid:0, unsure:0, join:0, back:0}, inN:0, outLeft:{early:0, late:0}, outPro:{early:0, late:0}, outN:0, atStart:0};
+  /* did a free Elite month email reach them in the 45 days before they moved up? (the email log) */
+  let elog=[]; try{ elog=emailLogRows(); }catch(e){}
+  const offerBy={}; elog.forEach(r=>{ if(!/^(ELITE|ONBOARD-D60-ELITE|WB-ELITE)/i.test(String(r.c||''))) return; const e=String(r.e||'').toLowerCase(), t=Date.parse(String(r.d||'').slice(0,10)+'T00:00:00Z'); if(e && isFinite(t)) (offerBy[e]=offerBy[e]||[]).push(t); });
+  const offered=(list,t)=>list.some(x=>(offerBy[String(x.cemail||'').toLowerCase()]||[]).some(o=>o<=t+D && o>=t-45*D));
+  const E={now:0, in:{free:0, paid:0, join:0, back:0}, inN:0, outLeft:{early:0, late:0}, outPro:{early:0, late:0}, outN:0, atStart:0};
   Object.keys(byC).forEach(k=>{ const list=byC[k][0].list, ivs=bmEliteIvs(list); if(!ivs.length) return;
     const firstEver=Math.min.apply(null, byC[k].map(sp=>sp.s));
     ivs.forEach(iv=>{
@@ -13525,9 +13529,9 @@ function bmBuild(pk, now0){
       if(iv[0]<=P.t0 && iv[1]>P.t0) E.atStart++;
       if(inP(iv[0]) && iv[0]<=now){ E.inN++;
         const up=(upBy[k]||[]).filter(r=>Math.abs(r.t-iv[0])<=3*D)[0];
-        if(up) E.in[up.type==='free'? 'free' : up.type==='paid'? 'paid' : 'unsure']++;
-        else if(Math.abs(firstEver-iv[0])<=D) E.in.join++;
-        else if(list.some(x=>stripePaidAt(x, iv[0]-D) && subTierAt(x, iv[0]-D)!=='elite')) E.in.unsure++;
+        const wasPro=!!up || list.some(x=>stripePaidAt(x, iv[0]-D) && subTierAt(x, iv[0]-D)!=='elite');
+        if(!up && Math.abs(firstEver-iv[0])<=D) E.in.join++;
+        else if(wasPro) E.in[((up && up.type==='free') || offered(list, iv[0]))? 'free' : 'paid']++;
         else E.in.back++; }
       if(iv[1]!==Infinity && inP(iv[1])){ E.outN++;
         const chk=Math.min(now, iv[1]+3*D), stayed=list.some(x=>stripePaidAt(x, chk));
@@ -13639,7 +13643,7 @@ function drawModelPage(){
   const E=Dm.elite, eOut=E.outLeft.early+E.outLeft.late, ePro=E.outPro.early+E.outPro.late;
   set('bmElite', '<div class="bm-box clickable" data-bm="elite"><div class="bm-stat"><b class="num">'+n0(E.now)+'</b><span>Elite now</span></div>'
     +'<div class="bm-stat"><b class="num">'+E.inN+'</b><span>moved on to Elite</span></div>'
-    +'<div class="bm-mini">free month '+E.in.free+' · paid upgrade '+E.in.paid+' · straight join '+E.in.join+(E.in.back? ' · came back '+E.in.back : '')+(E.in.unsure? ' · unsure '+E.in.unsure : '')+'</div>'
+    +'<div class="bm-mini">from Pro after the free month offer '+E.in.free+' · from Pro, no offer '+E.in.paid+' · straight join '+E.in.join+(E.in.back? ' · came back '+E.in.back : '')+'</div>'
     +'<div class="bm-stat"><b class="num">'+E.outN+'</b><span>left Elite</span></div>'
     +'<div class="bm-mini">gone '+eOut+' · back to Pro '+ePro+'</div>'
     +'<div class="bm-split"><span class="'+((E.outLeft.early+E.outPro.early)>(E.outLeft.late+E.outPro.late)? 'hot' : '')+'"><b class="num">'+(E.outLeft.early+E.outPro.early)+'</b> first nine weeks</span><span><b class="num">'+(E.outLeft.late+E.outPro.late)+'</b> after that</span></div>'
@@ -13701,9 +13705,9 @@ function bmDetail(key){
       +'<div class="sn" style="margin-top:8px">Days as a member run to the day paid access stops. Rate = left, out of the Pro members who were in this stage at any point in the period.</div>'+auto(s.k)+chg(['pro:'+s.k]);
   }else if(key==='elite'){ const E=Dm.elite;
     h=head('Elite')+tbl(row('Elite now', E.now)+row('Elite at the start of the period', E.atStart)+row('Moved on to Elite', E.inN)
-      +row('· free month upgrade', E.in.free)+row('· paid upgrade', E.in.paid)+row('· straight join', E.in.join)+row('· came back straight to Elite', E.in.back)+row('· upgrade, kind not marked', E.in.unsure)
+      +row('· from Pro, after the free month offer', E.in.free)+row('· from Pro, no offer first', E.in.paid)+row('· straight join', E.in.join)+row('· came back straight to Elite', E.in.back)
       +row('Left Elite', E.outN)+row('· gone, first nine weeks', E.outLeft.early)+row('· gone, after that', E.outLeft.late)+row('· back to Pro, first nine weeks', E.outPro.early)+row('· back to Pro, after that', E.outPro.late)+row('Price', '£60 a month'))
-      +'<div class="sn" style="margin-top:8px">Free or paid comes from the Expansion page ledger. An upgrade it has not marked either way shows as not marked.</div>'+auto('elite')+chg(['elite']);
+      +'<div class="sn" style="margin-top:8px">After the free month offer = the Expansion ledger marks the upgrade free, or a free Elite month email went to them in the 45 days before they moved up.</div>'+auto('elite')+chg(['elite']);
   }else if(key==='leave'){ const L=Dm.leave;
     h=head('Leaving and coming back')+tbl(row('Cancels, failed cards included', L.cancels)+row('Asked to cancel in #payment-logs', L.asked)+row('Gave a reason', L.gave)+row('Came back', L.back))
       +'<div class="sec" style="margin-top:16px">Top reasons</div>'+(L.reasons.length? tbl(L.reasons.map(r=>row(esc(r.l), r.n)).join('')) : '<div class="sn">'+BM_NT+'</div>')
