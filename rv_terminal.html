@@ -1005,23 +1005,30 @@ table.cxt tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--text) 2
 .bm-chg-d{font-family:var(--mono);font-size:10.5px;color:var(--violet)}
 .bm-chg-t{color:var(--text);margin:4px 0;font-size:13px;line-height:1.45}
 .bm-top .tfbtns+.tfbtns{padding-left:10px;border-left:1px solid var(--line2)}
-.bm-area{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;align-items:start}
+.bm-area{display:flex;flex-direction:column;gap:12px}
+.bm-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.bm-kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;min-width:0}
+.bm-kpi:hover{border-color:var(--line2)}
+.bm-kpi b{display:block;font-size:32px;font-weight:600;letter-spacing:-.025em;line-height:1.15;margin:4px 0 6px;color:var(--text)}
+.bm-kf{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:20px}
+.bm-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;align-items:stretch}
+.bm-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;align-items:start}
 .bm-area[hidden],.bm-goals[hidden]{display:none}
 .bm-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;min-width:0}
 .bm-card.wide{grid-column:1/-1}
 .bm-card h5{font-size:13px;font-weight:600;margin:0 0 8px;color:var(--text);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .bm-card h5 small{font-weight:400;color:var(--dim);font-size:11px}
-.bm-m{display:grid;grid-template-columns:minmax(0,1fr) auto 78px 96px;gap:8px;align-items:baseline;padding:4px 0;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.bm-m{display:grid;grid-template-columns:minmax(0,1fr) auto 78px 96px;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
 .bm-m:first-of-type{border-top:0}
 .bm-m b{font-size:17px;font-weight:600;color:var(--text);text-align:right}
 .bm-mp{font-size:11px;color:var(--dim);text-align:right;white-space:nowrap}
 .bm-m .chip{justify-self:end}
-.bm-ml{min-width:0}
+.bm-ml{min-width:0;overflow-wrap:anywhere} .bm-ml small{color:var(--dim)}
 .bm-col h4.go{cursor:pointer} .bm-col h4.go:hover{color:var(--text)}
 .dy-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:6px}
 .dy-card b{display:block;font-size:44px;font-weight:600;letter-spacing:-.03em;line-height:1.1;margin:6px 0 4px}
 @media(max-width:1180px){ .bm-flow{grid-template-columns:1fr 1fr;gap:14px} .bm-col+.bm-col::before{display:none} .bm-c1{grid-column:1/-1} .bm-under{grid-template-columns:1fr} .bm-life{grid-template-columns:repeat(4,minmax(0,1fr))} .dy-cards{grid-template-columns:repeat(2,minmax(0,1fr))} }
-@media(max-width:620px){ .bm-flow{grid-template-columns:1fr} .bm-c1{grid-column:auto} .bm-goals{grid-template-columns:1fr} .bm-life{grid-template-columns:1fr} .dy-card b{font-size:34px} .bm-area{grid-template-columns:1fr} .bm-m{grid-template-columns:minmax(0,1fr) auto 64px 84px;gap:6px} .bm-top .tfbtns+.tfbtns{padding-left:0;border-left:0} .bm-rv{grid-template-columns:50px 38px 54px}
+@media(max-width:620px){ .bm-flow{grid-template-columns:1fr} .bm-c1{grid-column:auto} .bm-goals{grid-template-columns:1fr} .bm-life{grid-template-columns:1fr} .dy-card b{font-size:34px} .bm-kpis{grid-template-columns:1fr 1fr;gap:8px} .bm-kpi b{font-size:26px} .bm-cards,.bm-two{grid-template-columns:1fr} .bm-m{grid-template-columns:minmax(0,1fr) auto 64px 84px;gap:6px} .bm-top .tfbtns+.tfbtns{padding-left:0;border-left:0} .bm-rv{grid-template-columns:50px 38px 54px}
   .bm-col+.bm-col::before{display:block;content:'\2193';position:static;text-align:center;margin:-6px 0 4px} }
 </style>
 </head>
@@ -2674,7 +2681,7 @@ async function stripeAll(path, params, maxPages, label){
   }
   return out;
 }
-const BUILD = 'v17.08';
+const BUILD = 'v17.09';
 const ROSTER_BIN='6a92d90dda38895dfe1ff992';   /* dedicated roster bin — see record.rosterBin */
 const LEGACY_BINS_UNTIL=Date.UTC(2026,8,9);   /* v15.18: roster/botlinks/profit ride z in the main bundle; old bins stay readable until 9 Sep 2026 */
 const EMAILFLAGS_BIN='6a987bf7da38895dfe30ee33'; /* {emails:{email:{b,s,l,c}}} pushed by rv-emails/push_email_flags.py */
@@ -13503,6 +13510,13 @@ function bmBuild(pk, now0, Pover){
   lk.forEach(r=>{ if(!inP(r.paidT)) return; const id=r.ck||r.u; if(!id || seenPay[id]) return; seenPay[id]=1;
     const c=ch[bmChannelOf(r.inv)]; if(c.paid==null) return; c.paid++; const nm=r.inv||'inviter not tracked'; c.payers[nm]=(c.payers[nm]||0)+1; });
   out.linkedPayers=Object.keys(seenPay).length;
+  /* v17.09 — Louie: "add a paid members from this link part ... that's the fundamental". Members paying
+     RIGHT NOW whose Discord join the bot linked, by the link they joined through. One per customer. */
+  const openKeys=new Set(spells.filter(sp=>sp.e===Infinity && sp.s<=now).map(sp=>sp.k)), seenLive={};
+  BM_CH.forEach(c=>{ ch[c.k].live=(c.k==='back' || ch[c.k].paid==null)? null : 0; ch[c.k].liveNames={}; });
+  lk.forEach(r=>{ if(!r.ck || seenLive[r.ck] || !openKeys.has(r.ck)) return; seenLive[r.ck]=1;
+    const c=ch[bmChannelOf(r.inv)]; if(c.live==null) return; c.live++; const nm=r.inv||'inviter not tracked'; c.liveNames[nm]=(c.liveNames[nm]||0)+1; });
+  out.liveLinked=Object.keys(seenLive).length; out.liveTotal=openKeys.size;
   ch.back.joins=null; ch.back.paid=out.back;
   ch.members.inviters=Object.keys(ch.members.payers).filter(n=>n!=='DISBOARD').length;
   out.channels=BM_CH.map(c=>{ const o=ch[c.k]; o.per100=(o.joins && o.paid!=null)? Math.round(o.paid/o.joins*1000)/10 : null; return o; })
@@ -13624,67 +13638,93 @@ let bmPk='month', bmShowChg=true, bmTab='flow';
 try{ bmPk=localStorage.getItem('rv_bmperiod')||'month'; bmShowChg=localStorage.getItem('rv_bmchg')!=='0'; bmTab=localStorage.getItem('rv_bmtab')||'flow'; }catch(e){}
 const BM_TABS=[['flow','Overview'],['acq','Acquisition'],['free','Free Discord'],['pro','Pro'],['elite','Elite'],['leave','Leaving']];
 /* change against the period before. goodUp: true = more is good, false = fewer is good, null = neither */
-function bmDelta(cur, prev, goodUp, pts){
+function bmDelta(cur, prev, goodUp, pts, nopct){
   if(cur==null || prev==null) return '<span class="chip flat">&middot;</span>';
   const d=Math.round((cur-prev)*10)/10; if(!d) return '<span class="chip flat">same</span>';
   const up=d>0, cls=goodUp==null? 'flat' : (up===goodUp? 'up' : 'down');
-  const rel=(!pts && prev>=5)? ' &middot; '+(up?'+':'\u2212')+Math.abs(Math.round(d/prev*100))+'%' : '';
+  const rel=(!pts && !nopct && prev>=5 && cur>=0)? ' &middot; '+(up?'+':'\u2212')+Math.abs(Math.round(d/prev*100))+'%' : '';
   return '<span class="chip '+cls+'">'+(up?'+':'\u2212')+Math.abs(d)+(pts? ' pts' : '')+rel+'</span>';
 }
 function bmM(label, cur, prev, goodUp, o){
   o=o||{}; const f=v=>v==null? (o.na||BM_NT) : (Number(v).toLocaleString('en-GB')+(o.suf||''));
-  return '<div class="bm-m"><span class="bm-ml">'+label+'</span><b class="num">'+f(cur)+'</b><span class="bm-mp">'+(o.single? '' : 'before '+(prev==null? '&middot;' : f(prev)))+'</span>'+(o.single? '<span></span>' : bmDelta(cur, prev, goodUp, o.pts))+'</div>';
+  return '<div class="bm-m"><span class="bm-ml">'+label+'</span><b class="num">'+f(cur)+'</b><span class="bm-mp">'+(o.single? '' : 'before '+(prev==null? '&middot;' : f(prev)))+'</span>'+(o.single? '<span></span>' : bmDelta(cur, prev, goodUp, o.pts, o.nopct))+'</div>';
 }
 function bmCard(title, body, key, cls){ return '<div class="bm-card'+(key? ' clickable' : '')+(cls? ' '+cls : '')+'"'+(key? ' data-bm="'+key+'"' : '')+'><h5>'+title+'</h5>'+body+'</div>'; }
 function bmAutoCmp(k, A, B){ const list=BM_AUTO[k]||[]; if(!list.length) return '';
   return list.map(a=>{ const n=A.email(a), p=B.email(a); return n==null? '<div class="bm-m"><span class="bm-ml">'+esc(a.l)+'</span><b></b><span class="bm-mp"></span><span></span></div>' : bmM(esc(a.l)+' <small>sent</small>', n, p, null); }).join(''); }
+function bmKpi(label, cur, prev, goodUp, o){
+  o=o||{}; const f=v=>v==null? (o.na||BM_NT) : (Number(v).toLocaleString('en-GB')+(o.suf||''));
+  return '<div class="bm-kpi'+(o.key? ' clickable' : '')+'"'+(o.key? ' data-bm="'+o.key+'"' : '')+'><span class="bm-lab">'+label+'</span><b class="num">'+f(cur)+'</b><div class="bm-kf">'
+    +(o.single? '<span class="bm-mp">'+(o.note||'')+'</span>' : '<span class="bm-mp">before '+(prev==null? '&middot;' : f(prev))+'</span>'+bmDelta(cur, prev, goodUp, o.pts, o.nopct))+'</div></div>';
+}
+function bmOwnerLabel(n){
+  const roles=(S.botLinks&&S.botLinks.invRoles)||{};
+  if(roles[n]==='google') return 'Google Ads page';
+  return ({'vanity':'Vanity link','RV STATS':'TikTok ad links','tommmy2024':'Website button','rv.louie':'TikTok bio link','loui365':'Old loui365 link','louie.rvrv':'louie.rvrv link','other':'Other members','DISBOARD':'DISBOARD listing'})[n] || n;
+}
+/* v17.09 — Louie: "most important ones on the top line on the left, the rest just follow, clean up the ui and
+   fill my page". Each area = a strip of headline numbers, then cards in order of importance that stretch to
+   fill the row, then the long lists side by side. */
 function bmAreaHtml(tab, A, B){
-  const out=[], per100=c=>c.per100, chB=k=>B.channels.find(c=>c.k===k)||{};
+  const chB=k=>B.channels.find(c=>c.k===k)||{}, r1=v=>Math.round(v*10)/10;
+  const sec=(kpis, cards, two)=>'<div class="bm-kpis">'+kpis.join('')+'</div>'+(cards.length? '<div class="bm-cards">'+cards.join('')+'</div>' : '')+(two&&two.length? '<div class="bm-two">'+two.join('')+'</div>' : '');
   if(tab==='acq'){
-    out.push(bmCard('All joins', bmM('Discord joins', A.free.joins, B.free.joins, true)+bmM('Paid joins', A.joins, B.joins, true)+bmM('&middot; first time', A.firstTime, B.firstTime, true)+bmM('&middot; came back', A.back, B.back, true)
-      +bmM('Paid per 100 Discord joins', A.free.joins? Math.round(A.joins/A.free.joins*1000)/10 : null, B.free.joins? Math.round(B.joins/B.free.joins*1000)/10 : null, true, {pts:true})));
-    A.channels.forEach(c=>{ const p=chB(c.k), back=c.k==='back', na=back? {na:'&middot;'} : {};
-      out.push(bmCard(esc(c.l)+(c.off? ' <i class="bm-off">off</i>' : '')+' <small>'+esc(c.n||'')+'</small>',
-        (!back && c.joins==null && c.paid==null? '<div class="sn">'+BM_NT+(c.k==='vinted'? ' · a bot-made link, counted inside TikTok ads for now' : '')+'</div>'
-          : (back? '' : bmM('Discord joins', c.joins, p.joins, true))+bmM(back? 'Came back and paid' : 'Went on to pay', c.paid, p.paid, true)
-            +(back? '' : bmM('Paid per 100 joins', c.per100, p.per100, true, {pts:true, na:(c.joins===0? '&middot;' : null)})))+bmMarks('ch:'+c.k, 2), 'ch:'+c.k)); });
+    const kp=[bmKpi('Discord joins', A.free.joins, B.free.joins, true), bmKpi('New paid members', A.joins, B.joins, true), bmKpi('First time members', A.firstTime, B.firstTime, true),
+      bmKpi('Old members who came back', A.back, B.back, true, {key:'ch:back'}), bmKpi('Paid per 100 Discord joins', A.free.joins? r1(A.joins/A.free.joins*100) : null, B.free.joins? r1(B.joins/B.free.joins*100) : null, true, {pts:true})];
+    const links=A.channels.filter(c=>c.k!=='back'), live=c=>c.joins!=null && ((c.joins||0)+(c.paid||0)+(c.live||0)>0);
+    const cards=links.filter(live).sort((x,y)=>(y.live||0)-(x.live||0) || (y.paid||0)-(x.paid||0) || (y.joins||0)-(x.joins||0)).map(c=>{ const p=chB(c.k);
+      return bmCard(esc(c.l)+(c.off? ' <i class="bm-off">off</i>' : ''), bmM('Paying members now', c.live, null, null, {single:true})+bmM('New paid members', c.paid, p.paid, true)
+        +bmM('Discord joins', c.joins, p.joins, true)+bmM('Paid per 100 joins', c.per100, p.per100, true, {pts:true, na:'&middot;'})+bmMarks('ch:'+c.k, 2), 'ch:'+c.k); });
+    const quiet=links.filter(c=>!live(c));
+    if(quiet.length) cards.push(bmCard('Quiet or not tracked', quiet.map(c=>{ const p=chB(c.k);
+      return c.joins==null? '<div class="bm-m"><span class="bm-ml">'+esc(c.l)+'</span><b></b><span class="bm-mp"></span>'+BM_NT+'</div>' : bmM(esc(c.l)+' <small>joins</small>', c.joins, p.joins, true); }).join('')));
     const own={}; A.channels.forEach(c=>Object.keys(c.names).forEach(n=>{ (own[n]=own[n]||{a:0,b:0}).a+=c.names[n]; }));
     B.channels.forEach(c=>Object.keys(c.names).forEach(n=>{ (own[n]=own[n]||{a:0,b:0}).b+=c.names[n]; }));
-    const owners=Object.keys(own).sort((x,y)=>own[y].a-own[x].a);
-    out.push(bmCard('Joins by who owns the link', owners.length? owners.map(n=>bmM(esc(n==='other'? 'other members' : n), own[n].a, A.joinsTracked && B.joinsTracked? own[n].b : null, true)).join('') : '<div class="sn">'+BM_NT+' for this period</div>'));
+    const owners=Object.keys(own).sort((x,y)=>own[y].a-own[x].a || own[y].b-own[x].b);
     const co={}; A.checkout.forEach(x=>{ (co[x.l]=co[x.l]||{a:0,b:0}).a=x.n; }); B.checkout.forEach(x=>{ (co[x.l]=co[x.l]||{a:0,b:0}).b=x.n; });
-    out.push(bmCard('Checkout answer <small>where paying joiners say they heard about us</small>', Object.keys(co).sort((x,y)=>co[y].a-co[x].a).map(l=>bmM(esc(l), co[l].a, co[l].b, l==='Not answered'? null : true)).join('')||'<div class="sn">no paid joins in this period</div>', 'checkout'));
-  }else if(tab==='free'){ const F=A.free, G=B.free, days=Math.max(1,(A.P.t1-A.P.t0)/D), daysB=Math.max(1,(B.P.t1-B.P.t0)/D);
-    out.push(bmCard('Free Discord', bmM('Members now', F.members, null, null, {single:true})+bmM('Joined', F.joins, G.joins, true)
-      +bmM('Joins a day', F.joins==null? null : Math.round(F.joins/days*10)/10, G.joins==null? null : Math.round(G.joins/daysB*10)/10, true)
-      +bmM('Paid within 30 days', F.paid30, G.paid30, true, {suf:'%', pts:true})+bmM('&middot; payers in that group', F.cohPaid, G.cohPaid, true)+bmM('&middot; joiners in that group', F.cohJoins, G.cohJoins, null)
-      +'<div class="sn" style="margin-top:6px">Paid within 30 days uses the joins from 30 days earlier ('+esc(F.cohFrom)+' to '+esc(F.cohTo)+'), the newest that have had their 30 days.</div>'+bmMarks('free', 3), 'free'));
-    out.push(bmCard('Went on to pay, by link', A.channels.filter(c=>c.k!=='back').map(c=>bmM(esc(c.l), c.paid, chB(c.k).paid, true)).join('')));
-    out.push(bmCard('What we do here', bmAutoHtml('free', A)));
-  }else if(tab==='pro'){
-    out.push(bmCard('Pro <small>£18 first month, £28 a month, £72 quarterly</small>', bmM('Pro now', A.pro.now, null, null, {single:true})+bmM('New Pro', A.pro.isNew, B.pro.isNew, true)+bmM('Left from Pro', A.pro.left, B.pro.left, false)
-      +bmM('Net', A.pro.isNew-A.pro.left, B.pro.isNew-B.pro.left, true)+bmMarks('pro', 3), 'pro'));
-    A.stages.forEach(s=>{ const p=B.stages.find(x=>x.k===s.k)||{};
-      out.push(bmCard(esc(s.l)+(s.worst? ' <i class="bm-worst">worst</i>' : '')+' <small>'+esc(s.n)+'</small>', bmM('In it now', s.now, null, null, {single:true})+bmM('Left from it', s.left, p.left, false)
-        +bmM('Passed through', s.seen, p.seen, null)+bmM('Rate', s.rate, p.rate, false, {suf:'%', pts:true, na:'&middot;'})+bmAutoCmp(s.k, A, B)+bmMarks('pro:'+s.k, 3), 'st:'+s.k)); });
-  }else if(tab==='elite'){ const E=A.elite, F=B.elite, all=x=>x.outLeft.early+x.outLeft.late+x.outPro.early+x.outPro.late;
-    out.push(bmCard('Elite <small>£60 a month</small>', bmM('Elite now', E.now, null, null, {single:true})+bmM('At the end of the period', E.atEnd, F.atEnd, true)+bmM('Moved on to Elite', E.inN, F.inN, true)+bmM('Left Elite', E.outN, F.outN, false)
-      +bmM('Net', E.inN-E.outN, F.inN-F.outN, true)+bmMarks('elite', 3), 'elite'));
-    out.push(bmCard('How they got there', bmM('From Pro, after the free month offer', E.in.free, F.in.free, true)+bmM('From Pro, no offer first', E.in.paid, F.in.paid, true)+bmM('Straight join', E.in.join, F.in.join, true)+bmM('Came back straight to Elite', E.in.back, F.in.back, true)));
-    out.push(bmCard('Who left', bmM('First nine weeks on Elite', E.outLeft.early+E.outPro.early, F.outLeft.early+F.outPro.early, false)+bmM('&middot; gone', E.outLeft.early, F.outLeft.early, false)+bmM('&middot; back to Pro', E.outPro.early, F.outPro.early, false)
-      +bmM('After nine weeks', E.outLeft.late+E.outPro.late, F.outLeft.late+F.outPro.late, false)+bmM('&middot; gone', E.outLeft.late, F.outLeft.late, false)+bmM('&middot; back to Pro', E.outPro.late, F.outPro.late, false)));
-    out.push(bmCard('What we do here', bmAutoCmp('elite', A, B)));
-  }else if(tab==='leave'){ const L=A.leave, M=B.leave;
-    out.push(bmCard('Leaving and coming back', bmM('Cancels, failed cards included', L.cancels, M.cancels, false)+bmM('&middot; from Pro', A.pro.left, B.pro.left, false)+bmM('&middot; from Elite', L.cancels-A.pro.left, M.cancels-B.pro.left, false)
-      +bmM('Came back', L.back, M.back, true)+bmM('Joins for every 10 cancels', L.cancels? Math.round(A.joins/L.cancels*100)/10 : null, M.cancels? Math.round(B.joins/M.cancels*100)/10 : null, true)+bmMarks('leave', 3), 'leave'));
-    const rs={}; L.reasons.forEach(r=>{ (rs[r.l]=rs[r.l]||{a:0,b:0}).a=r.n; }); M.reasons.forEach(r=>{ (rs[r.l]=rs[r.l]||{a:0,b:0}).b=r.n; });
-    out.push(bmCard('Top cancel reasons <small>'+L.gave+' of '+L.asked+' gave one</small>', Object.keys(rs).sort((x,y)=>rs[y].a-rs[x].a).map(l=>bmM(esc(l), rs[l].a, rs[l].b, false)).join('')||'<div class="sn">'+BM_NT+'</div>'));
-    const vs={}; L.via.forEach(v=>{ (vs[v.l]=vs[v.l]||{a:0,b:0}).a=v.n; }); M.via.forEach(v=>{ (vs[v.l]=vs[v.l]||{a:0,b:0}).b=v.n; });
-    out.push(bmCard('Came back after which email', Object.keys(vs).map(l=>bmM(esc(l), vs[l].a, vs[l].b, true)).join('')+bmM('No win-back email first', L.viaNone, M.viaNone, null)));
-    out.push(bmCard('Where Pro members leave', A.stages.map(s=>bmM(esc(s.l), s.left, (B.stages.find(x=>x.k===s.k)||{}).left, false)).join('')));
-    out.push(bmCard('What we do here', bmAutoCmp('leave', A, B)));
+    const lv={}; A.channels.forEach(c=>Object.keys(c.liveNames||{}).forEach(n=>{ lv[n]=(lv[n]||0)+c.liveNames[n]; }));
+    const lvKeys=Object.keys(lv).sort((x,y)=>lv[y]-lv[x]), lvTop=lvKeys.slice(0,12), lvRest=lvKeys.slice(12).reduce((a,n)=>a+lv[n],0);
+    kp.splice(2, 0, bmKpi('Paying members traced to a link', A.liveLinked, null, null, {single:true, note:'of '+A.liveTotal+' paying now'}));
+    return sec(kp, cards, [
+      bmCard('Paying members now, link by link <small>'+A.liveLinked+' of '+A.liveTotal+' traced</small>', lvTop.map(n=>bmM(esc(bmOwnerLabel(n==='inviter not tracked'? 'vanity' : n)), lv[n], null, null, {single:true})).join('')
+        +(lvRest? bmM('Other members\u2019 links', lvRest, null, null, {single:true}) : '')||'<div class="sn">'+BM_NT+'</div>'),
+      bmCard('Discord joins, link by link', owners.length? owners.map(n=>bmM(esc(bmOwnerLabel(n)), own[n].a, A.joinsTracked && B.joinsTracked? own[n].b : null, true)).join('') : '<div class="sn">'+BM_NT+' for this period</div>'),
+      bmCard('Checkout answer <small>where paying joiners say they heard about us</small>', Object.keys(co).sort((x,y)=>(x==='Not answered')-(y==='Not answered') || co[y].a-co[x].a).map(l=>bmM(esc(l), co[l].a, co[l].b, l==='Not answered'? null : true)).join('')||'<div class="sn">no paid joins in this period</div>', 'checkout')]);
   }
-  return out.join('');
+  if(tab==='free'){ const F=A.free, G=B.free, days=Math.max(1,(A.P.t1-A.P.t0)/D), daysB=Math.max(1,(B.P.t1-B.P.t0)/D);
+    return sec([bmKpi('Members now', F.members, null, null, {single:true, key:'free'}), bmKpi('Joined', F.joins, G.joins, true), bmKpi('Joins a day', F.joins==null? null : r1(F.joins/days), G.joins==null? null : r1(G.joins/daysB), true),
+        bmKpi('Paid within 30 days', F.paid30, G.paid30, true, {suf:'%', pts:true}), bmKpi('Payers in that group', F.cohPaid, G.cohPaid, true)],
+      [bmCard('Went on to pay, by link', A.channels.filter(c=>c.k!=='back' && c.paid!=null).sort((x,y)=>y.paid-x.paid).map(c=>bmM(esc(c.l), c.paid, chB(c.k).paid, true)).join('')),
+       bmCard('Joined, by link', A.channels.filter(c=>c.k!=='back' && c.joins!=null).sort((x,y)=>y.joins-x.joins).map(c=>bmM(esc(c.l), c.joins, chB(c.k).joins, true)).join('')||'<div class="sn">'+BM_NT+' for this period</div>'),
+       bmCard('What we do here', bmAutoHtml('free', A)+'<div class="sn" style="margin-top:8px">Paid within 30 days uses the joins from 30 days earlier ('+esc(F.cohFrom)+' to '+esc(F.cohTo)+'), the newest that have had their 30 days.</div>'+bmMarks('free', 3))]);
+  }
+  if(tab==='pro'){ const w=A.stages.find(s=>s.worst);
+    return sec([bmKpi('Pro now', A.pro.now, null, null, {single:true, key:'pro', note:'£18 first month, then £28'}), bmKpi('New Pro members', A.pro.isNew, B.pro.isNew, true), bmKpi('Pro members who cancelled', A.pro.left, B.pro.left, false),
+        bmKpi('Joined minus left', A.pro.isNew-A.pro.left, B.pro.isNew-B.pro.left, true, {nopct:true}), bmKpi('Worst stage, share who left', w? w.rate : null, null, null, {single:true, suf:'%', na:'&middot;', note:w? esc(w.l) : 'none yet', key:w? 'st:'+w.k : null})],
+      A.stages.map(s=>{ const p=B.stages.find(x=>x.k===s.k)||{};
+        return bmCard(esc(s.l)+(s.worst? ' <i class="bm-worst">worst</i>' : '')+' <small>'+esc(s.n)+'</small>', bmM('Members in it now', s.now, null, null, {single:true})+bmM('Cancelled at this stage', s.left, p.left, false)
+          +bmM('Share who cancelled', s.rate, p.rate, false, {suf:'%', pts:true, na:'&middot;'})+bmM('Members who were in it', s.seen, p.seen, null)+bmAutoCmp(s.k, A, B)+bmMarks('pro:'+s.k, 3), 'st:'+s.k); }));
+  }
+  if(tab==='elite'){ const E=A.elite, F=B.elite;
+    return sec([bmKpi('Elite members', E.atEnd, F.atEnd, true, {key:'elite'}), bmKpi('Joined Elite', E.inN, F.inN, true), bmKpi('Came off Elite', E.outN, F.outN, false),
+        bmKpi('Joined minus came off', E.inN-E.outN, F.inN-F.outN, true, {nopct:true}), bmKpi('Came off in their first 9 weeks', E.outLeft.early+E.outPro.early, F.outLeft.early+F.outPro.early, false)],
+      [bmCard('How they joined Elite', bmM('Upgraded from Pro after the free month offer', E.in.free, F.in.free, true)+bmM('Upgraded from Pro, no offer sent', E.in.paid, F.in.paid, true)
+         +bmM('New member, joined straight on Elite', E.in.join, F.in.join, true)+bmM('Old member, came back on Elite', E.in.back, F.in.back, true)),
+       bmCard('Came off Elite in their first 9 weeks', bmM('Cancelled RV completely', E.outLeft.early, F.outLeft.early, false)+bmM('Dropped back to Pro', E.outPro.early, F.outPro.early, false)
+         +bmM('Total', E.outLeft.early+E.outPro.early, F.outLeft.early+F.outPro.early, false)),
+       bmCard('Came off Elite after 9 weeks', bmM('Cancelled RV completely', E.outLeft.late, F.outLeft.late, false)+bmM('Dropped back to Pro', E.outPro.late, F.outPro.late, false)
+         +bmM('Total', E.outLeft.late+E.outPro.late, F.outLeft.late+F.outPro.late, false)),
+       bmCard('What we do here', bmAutoCmp('elite', A, B)+bmMarks('elite', 3))]);
+  }
+  const L=A.leave, M=B.leave;
+  const rs={}; L.reasons.forEach(r=>{ (rs[r.l]=rs[r.l]||{a:0,b:0}).a=r.n; }); M.reasons.forEach(r=>{ (rs[r.l]=rs[r.l]||{a:0,b:0}).b=r.n; });
+  const vs={}; L.via.forEach(v=>{ (vs[v.l]=vs[v.l]||{a:0,b:0}).a=v.n; }); M.via.forEach(v=>{ (vs[v.l]=vs[v.l]||{a:0,b:0}).b=v.n; });
+  return sec([bmKpi('Cancels, failed cards included', L.cancels, M.cancels, false, {key:'leave'}), bmKpi('Pro members who cancelled', A.pro.left, B.pro.left, false), bmKpi('Elite members who cancelled', L.cancels-A.pro.left, M.cancels-B.pro.left, false),
+      bmKpi('Old members who came back', L.back, M.back, true), bmKpi('Joins for every 10 cancels', L.cancels? r1(A.joins/L.cancels*10) : null, M.cancels? r1(B.joins/M.cancels*10) : null, true)],
+    [bmCard('Top cancel reasons <small>'+L.gave+' of '+L.asked+' gave one</small>', Object.keys(rs).sort((x,y)=>rs[y].a-rs[x].a || rs[y].b-rs[x].b).map(l=>bmM(esc(l), rs[l].a, rs[l].b, false)).join('')||'<div class="sn">'+BM_NT+'</div>'),
+     bmCard('When Pro members cancel', A.stages.map(s=>bmM(esc(s.l), s.left, (B.stages.find(x=>x.k===s.k)||{}).left, false)).join('')),
+     bmCard('Came back after which email', Object.keys(vs).sort((x,y)=>vs[y].a-vs[x].a).map(l=>bmM(esc(l), vs[l].a, vs[l].b, true)).join('')+bmM('Came back with no email first', L.viaNone, M.viaNone, null)),
+     bmCard('What we do here', bmAutoCmp('leave', A, B)+bmMarks('leave', 3))]);
 }
 const BM_NT='<span class="bm-nt">not tracked yet</span>';
 function bmMarks(keys, max){
@@ -13737,15 +13777,15 @@ function drawModelPage(){
   /* 3 pro */
   set('bmPro', '<div class="bm-box clickable" data-bm="pro"><div class="bm-stat"><b class="num">'+n0(Dm.pro.now)+'</b><span>Pro now</span></div>'
     +'<div class="bm-stat"><b class="num">'+n0(Dm.pro.isNew)+'</b><span>new Pro</span></div>'
-    +'<div class="bm-stat"><b class="num">'+n0(Dm.pro.left)+'</b><span>left from Pro</span></div>'
+    +'<div class="bm-stat"><b class="num">'+n0(Dm.pro.left)+'</b><span>Pro members cancelled</span></div>'
     +'<div class="bm-price">£18 first month · £28 a month · £72 quarterly</div>'+bmMarks('pro', 2)+'</div>');
   /* 4 elite */
   const E=Dm.elite, eOut=E.outLeft.early+E.outLeft.late, ePro=E.outPro.early+E.outPro.late;
   set('bmElite', '<div class="bm-box clickable" data-bm="elite"><div class="bm-stat"><b class="num">'+n0(E.now)+'</b><span>Elite now</span></div>'
-    +'<div class="bm-stat"><b class="num">'+E.inN+'</b><span>moved on to Elite</span></div>'
-    +'<div class="bm-mini">from Pro after the free month offer '+E.in.free+' · from Pro, no offer '+E.in.paid+' · straight join '+E.in.join+(E.in.back? ' · came back '+E.in.back : '')+'</div>'
-    +'<div class="bm-stat"><b class="num">'+E.outN+'</b><span>left Elite</span></div>'
-    +'<div class="bm-mini">gone '+eOut+' · back to Pro '+ePro+'</div>'
+    +'<div class="bm-stat"><b class="num">'+E.inN+'</b><span>joined Elite</span></div>'
+    +'<div class="bm-mini">upgraded after the free month offer '+E.in.free+' · upgraded, no offer '+E.in.paid+' · joined straight on Elite '+E.in.join+(E.in.back? ' · old member came back '+E.in.back : '')+'</div>'
+    +'<div class="bm-stat"><b class="num">'+E.outN+'</b><span>came off Elite</span></div>'
+    +'<div class="bm-mini">cancelled RV completely '+eOut+' · dropped back to Pro '+ePro+'</div>'
     +'<div class="bm-split"><span class="'+((E.outLeft.early+E.outPro.early)>(E.outLeft.late+E.outPro.late)? 'hot' : '')+'"><b class="num">'+(E.outLeft.early+E.outPro.early)+'</b> first nine weeks</span><span><b class="num">'+(E.outLeft.late+E.outPro.late)+'</b> after that</span></div>'
     +'<div class="bm-price">£60 a month</div>'+bmMarks('elite', 2)+'</div>');
   /* 5 leaving */
@@ -13757,7 +13797,7 @@ function drawModelPage(){
     +bmMarks('leave', 2)+'</div>');
   /* life of a Pro member */
   set('bmLife', Dm.stages.map(s=>'<div class="bm-stage clickable'+(s.worst? ' worst' : '')+'" data-bm="st:'+s.k+'"><span class="bm-sl">'+esc(s.l)+(s.worst? ' <i class="bm-worst">worst</i>' : '')+'</span><span class="bm-sn">'+esc(s.n)+'</span>'
-    +'<div class="bm-s3"><span><b class="num">'+s.now+'</b>in it now</span><span><b class="num">'+s.left+'</b>left</span><span><b class="num">'+(s.rate==null? '&middot;' : s.rate+'%')+'</b>of '+s.seen+'</span></div>'
+    +'<div class="bm-s3"><span><b class="num">'+s.now+'</b>in it now</span><span><b class="num">'+s.left+'</b>cancelled</span><span><b class="num">'+(s.rate==null? '&middot;' : s.rate+'%')+'</b>of '+s.seen+'</span></div>'
     +bmAutoHtml(s.k, Dm)+bmMarks('pro:'+s.k, 2)+'</div>').join(''));
   set('bmGets', ['free','pro','elite'].map(t=>'<div class="bm-get"><span class="bm-lab">'+(t==='free'? 'Free' : t==='pro'? 'Pro · £28' : 'Elite · £60')+'</span><ul>'+BM_GETS[t].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>').join(''));
   set('bmOther', bmShowChg && bmChangesFor('all').length? '<span class="bm-lab">Whole business</span>'+bmMarks('all', 6) : '');
@@ -13779,7 +13819,7 @@ function bmDetail(key){
   if(key.indexOf('ch:')===0){ const c=Dm.channels.find(x=>'ch:'+x.k===key); if(!c) return;
     const names=Object.keys(c.names).sort((a,b)=>c.names[b]-c.names[a]), pay=Object.keys(c.payers).sort((a,b)=>c.payers[b]-c.payers[a]);
     h=head(esc(c.l))+'<div class="sn">'+esc(c.n||'')+(c.off? ' · '+esc(c.off) : '')+'</div>'
-      +tbl(row('Discord joins', c.k==='back'? 'does not apply' : n0(c.joins))+row('Went on to pay', n0(c.paid))+row('Paid per 100 joins', c.per100==null? (c.k==='back'? 'does not apply' : BM_NT) : c.per100)
+      +tbl(row('Discord joins', c.k==='back'? 'does not apply' : n0(c.joins))+row('Paying members now from this link', c.k==='back'? 'does not apply' : n0(c.live))+row('New paid members in the period', n0(c.paid))+row('Paid per 100 joins', c.per100==null? (c.k==='back'? 'does not apply' : BM_NT) : c.per100)
         +(c.k==='members'? row('Members whose link brought a payer', c.inviters)+row('Members inviting (joins)', BM_NT) : '')
         +(c.k==='back'? row('First time ever', Dm.firstTime)+row('All joins in the period', Dm.joins) : ''))
       +(names.length? '<div class="sec" style="margin-top:16px">Joins by invite owner</div>'+tbl(names.map(n=>row(esc(n==='other'? 'other members (not split by the sync)' : n), c.names[n])).join('')) : '')
@@ -13806,9 +13846,9 @@ function bmDetail(key){
       +row('Passed through it in the period', s.seen)+row('Rate', s.rate==null? 'nobody passed through' : s.rate+'%'))
       +'<div class="sn" style="margin-top:8px">Days as a member run to the day paid access stops. Rate = left, out of the Pro members who were in this stage at any point in the period.</div>'+auto(s.k)+chg(['pro:'+s.k]);
   }else if(key==='elite'){ const E=Dm.elite;
-    h=head('Elite')+tbl(row('Elite now', E.now)+row('Elite at the start of the period', E.atStart)+row('Moved on to Elite', E.inN)
+    h=head('Elite')+tbl(row('Elite now', E.now)+row('Elite at the start of the period', E.atStart)+row('Joined Elite', E.inN)
       +row('· from Pro, after the free month offer', E.in.free)+row('· from Pro, no offer first', E.in.paid)+row('· straight join', E.in.join)+row('· came back straight to Elite', E.in.back)
-      +row('Left Elite', E.outN)+row('· gone, first nine weeks', E.outLeft.early)+row('· gone, after that', E.outLeft.late)+row('· back to Pro, first nine weeks', E.outPro.early)+row('· back to Pro, after that', E.outPro.late)+row('Price', '£60 a month'))
+      +row('Came off Elite', E.outN)+row('· cancelled RV completely, first 9 weeks', E.outLeft.early)+row('· dropped back to Pro, first 9 weeks', E.outPro.early)+row('· cancelled RV completely, after 9 weeks', E.outLeft.late)+row('· dropped back to Pro, after 9 weeks', E.outPro.late)+row('Price', '£60 a month'))
       +'<div class="sn" style="margin-top:8px">After the free month offer = the Expansion ledger marks the upgrade free, or a free Elite month email went to them in the 45 days before they moved up.</div>'+auto('elite')+chg(['elite']);
   }else if(key==='leave'){ const L=Dm.leave;
     h=head('Leaving and coming back')+tbl(row('Cancels, failed cards included', L.cancels)+row('Asked to cancel in #payment-logs', L.asked)+row('Gave a reason', L.gave)+row('Came back', L.back))
