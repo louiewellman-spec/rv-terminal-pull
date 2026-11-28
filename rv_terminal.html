@@ -1011,24 +1011,24 @@ table.cxt tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--text) 2
 .bm-kpi:hover{border-color:var(--line2)}
 .bm-kpi b{display:block;font-size:32px;font-weight:600;letter-spacing:-.025em;line-height:1.15;margin:4px 0 6px;color:var(--text)}
 .bm-kf{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:20px}
-.bm-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;align-items:stretch}
+.bm-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px;align-items:stretch}
 .bm-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;align-items:start}
 .bm-area[hidden],.bm-goals[hidden]{display:none}
 .bm-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;min-width:0}
 .bm-card.wide{grid-column:1/-1}
 .bm-card h5{font-size:13px;font-weight:600;margin:0 0 8px;color:var(--text);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .bm-card h5 small{font-weight:400;color:var(--dim);font-size:11px}
-.bm-m{display:grid;grid-template-columns:minmax(0,1fr) auto 78px 96px;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.bm-m{display:grid;grid-template-columns:minmax(120px,1fr) auto 78px minmax(64px,auto);gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
 .bm-m:first-of-type{border-top:0}
 .bm-m b{font-size:17px;font-weight:600;color:var(--text);text-align:right}
 .bm-mp{font-size:11px;color:var(--dim);text-align:right;white-space:nowrap}
 .bm-m .chip{justify-self:end}
-.bm-ml{min-width:0;overflow-wrap:anywhere} .bm-ml small{color:var(--dim)}
+.bm-ml{min-width:0;overflow-wrap:break-word} .bm-ml small{color:var(--dim)}
 .bm-col h4.go{cursor:pointer} .bm-col h4.go:hover{color:var(--text)}
 .dy-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:6px}
 .dy-card b{display:block;font-size:44px;font-weight:600;letter-spacing:-.03em;line-height:1.1;margin:6px 0 4px}
 @media(max-width:1180px){ .bm-flow{grid-template-columns:1fr 1fr;gap:14px} .bm-col+.bm-col::before{display:none} .bm-c1{grid-column:1/-1} .bm-under{grid-template-columns:1fr} .bm-life{grid-template-columns:repeat(4,minmax(0,1fr))} .dy-cards{grid-template-columns:repeat(2,minmax(0,1fr))} }
-@media(max-width:620px){ .bm-flow{grid-template-columns:1fr} .bm-c1{grid-column:auto} .bm-goals{grid-template-columns:1fr} .bm-life{grid-template-columns:1fr} .dy-card b{font-size:34px} .bm-kpis{grid-template-columns:1fr 1fr;gap:8px} .bm-kpi b{font-size:26px} .bm-cards,.bm-two{grid-template-columns:1fr} .bm-m{grid-template-columns:minmax(0,1fr) auto 64px 84px;gap:6px} .bm-top .tfbtns+.tfbtns{padding-left:0;border-left:0} .bm-rv{grid-template-columns:50px 38px 54px}
+@media(max-width:620px){ .bm-flow{grid-template-columns:1fr} .bm-c1{grid-column:auto} .bm-goals{grid-template-columns:1fr} .bm-life{grid-template-columns:1fr} .dy-card b{font-size:34px} .bm-kpis{grid-template-columns:1fr 1fr;gap:8px} .bm-kpi b{font-size:26px} .bm-cards,.bm-two{grid-template-columns:1fr} .bm-m{grid-template-columns:minmax(96px,1fr) auto 64px minmax(56px,auto);gap:6px} .bm-top .tfbtns+.tfbtns{padding-left:0;border-left:0} .bm-rv{grid-template-columns:50px 38px 54px}
   .bm-col+.bm-col::before{display:block;content:'\2193';position:static;text-align:center;margin:-6px 0 4px} }
 </style>
 </head>
@@ -2681,7 +2681,7 @@ async function stripeAll(path, params, maxPages, label){
   }
   return out;
 }
-const BUILD = 'v17.10';
+const BUILD = 'v17.11';
 const ROSTER_BIN='6a92d90dda38895dfe1ff992';   /* dedicated roster bin — see record.rosterBin */
 const LEGACY_BINS_UNTIL=Date.UTC(2026,8,9);   /* v15.18: roster/botlinks/profit ride z in the main bundle; old bins stay readable until 9 Sep 2026 */
 const EMAILFLAGS_BIN='6a987bf7da38895dfe30ee33'; /* {emails:{email:{b,s,l,c}}} pushed by rv-emails/push_email_flags.py */
@@ -13412,7 +13412,7 @@ const BM_GETS={
 const BM_UNTRACKED=new Set(['','vanity','inviter not tracked','deleted user','invite tracker','rv subscriptions','unknown']);
 function bmChannelOf(name){
   const n=String(name||'').trim(), l=n.toLowerCase();
-  if(BM_UNTRACKED.has(l)) return 'vanity';
+  if(BM_UNTRACKED.has(l) || l.indexOf('vanity')===0) return 'vanity';   /* v17.11: buyer links name it "vanity link" */
   if(l==='rv.louie' || l==='loui365' || l==='louie.rvrv') return 'tiktok';
   if(l==='rv stats') return 'ads';
   if(l==='tommmy2024') return 'web';
@@ -13663,7 +13663,8 @@ function bmKpi(label, cur, prev, goodUp, o){
 function bmOwnerLabel(n){
   const roles=(S.botLinks&&S.botLinks.invRoles)||{};
   if(roles[n]==='google') return 'Google Ads page';
-  return ({'vanity':'Vanity link','RV STATS':'TikTok ad links','tommmy2024':'Website button','rv.louie':'TikTok bio link','loui365':'Old loui365 link','louie.rvrv':'louie.rvrv link','other':'Other members','DISBOARD':'DISBOARD listing'})[n] || n;
+  if(n!=='other' && bmChannelOf(n)==='vanity') return 'Vanity link or not traced';
+  return ({'vanity':'Vanity link or not traced','RV STATS':'TikTok ad links','tommmy2024':'Website button','rv.louie':'TikTok bio link','loui365':'Old loui365 link','louie.rvrv':'louie.rvrv link','other':'Other members','DISBOARD':'DISBOARD listing'})[n] || n;
 }
 /* v17.09 — Louie: "most important ones on the top line on the left, the rest just follow, clean up the ui and
    fill my page". Each area = a strip of headline numbers, then cards in order of importance that stretch to
@@ -13683,17 +13684,17 @@ function bmAreaHtml(tab, A, B){
       return c.joins==null? '<div class="bm-m"><span class="bm-ml">'+esc(c.l)+'</span><b></b><span class="bm-mp"></span>'+BM_NT+'</div>' : bmM(esc(c.l)+' <small>joins</small>', c.joins, p.joins, true); }).join('')
       +bmM('New paid members, link not traced', Math.max(0, A.joins-A.linkedPayers), Math.max(0, B.joins-B.linkedPayers), null)
       +bmM('Paying members now, link not traced', A.liveTotal-A.liveLinked, null, null, {single:true})));
-    const own={}; A.channels.forEach(c=>Object.keys(c.names).forEach(n=>{ (own[n]=own[n]||{a:0,b:0}).a+=c.names[n]; }));
-    B.channels.forEach(c=>Object.keys(c.names).forEach(n=>{ (own[n]=own[n]||{a:0,b:0}).b+=c.names[n]; }));
+    const own={}; A.channels.forEach(c=>Object.keys(c.names).forEach(n=>{ const l=bmOwnerLabel(n); (own[l]=own[l]||{a:0,b:0}).a+=c.names[n]; }));
+    B.channels.forEach(c=>Object.keys(c.names).forEach(n=>{ const l=bmOwnerLabel(n); (own[l]=own[l]||{a:0,b:0}).b+=c.names[n]; }));
     const owners=Object.keys(own).sort((x,y)=>own[y].a-own[x].a || own[y].b-own[x].b);
     const co={}; A.checkout.forEach(x=>{ (co[x.l]=co[x.l]||{a:0,b:0}).a=x.n; }); B.checkout.forEach(x=>{ (co[x.l]=co[x.l]||{a:0,b:0}).b=x.n; });
-    const lv={}; A.channels.forEach(c=>Object.keys(c.liveNames||{}).forEach(n=>{ lv[n]=(lv[n]||0)+c.liveNames[n]; }));
+    const lv={}; A.channels.forEach(c=>Object.keys(c.liveNames||{}).forEach(n=>{ const l=bmOwnerLabel(n); lv[l]=(lv[l]||0)+c.liveNames[n]; }));
     const lvKeys=Object.keys(lv).sort((x,y)=>lv[y]-lv[x]), lvTop=lvKeys.slice(0,12), lvRest=lvKeys.slice(12).reduce((a,n)=>a+lv[n],0);
     kp.splice(2, 0, bmKpi('Paying members traced to a link', A.liveLinked, null, null, {single:true, note:'of '+A.liveTotal+' paying now'}));
     return sec(kp, cards, [
-      bmCard('Paying members now, link by link <small>'+A.liveLinked+' of '+A.liveTotal+' traced</small>', lvTop.map(n=>bmM(esc(bmOwnerLabel(n==='inviter not tracked'? 'vanity' : n)), lv[n], null, null, {single:true})).join('')
+      bmCard('Paying members now, link by link <small>'+A.liveLinked+' of '+A.liveTotal+' traced</small>', lvTop.map(n=>bmM(esc(n), lv[n], null, null, {single:true})).join('')
         +(lvRest? bmM('Other members\u2019 links', lvRest, null, null, {single:true}) : '')||'<div class="sn">'+BM_NT+'</div>'),
-      bmCard('Discord joins, link by link', owners.length? owners.map(n=>bmM(esc(bmOwnerLabel(n)), own[n].a, A.joinsTracked && B.joinsTracked? own[n].b : null, true)).join('') : '<div class="sn">'+BM_NT+' for this period</div>'),
+      bmCard('Discord joins, link by link', owners.length? owners.map(n=>bmM(esc(n), own[n].a, A.joinsTracked && B.joinsTracked? own[n].b : null, true)).join('') : '<div class="sn">'+BM_NT+' for this period</div>'),
       bmCard('Checkout answer <small>where paying joiners say they heard about us</small>', Object.keys(co).sort((x,y)=>(x==='Not answered')-(y==='Not answered') || co[y].a-co[x].a).map(l=>bmM(esc(l), co[l].a, co[l].b, l==='Not answered'? null : true)).join('')||'<div class="sn">no paid joins in this period</div>', 'checkout')]);
   }
   if(tab==='free'){ const F=A.free, G=B.free, days=Math.max(1,(A.P.t1-A.P.t0)/D), daysB=Math.max(1,(B.P.t1-B.P.t0)/D);
