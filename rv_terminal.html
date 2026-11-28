@@ -946,6 +946,69 @@ table.cxt td:first-child{color:var(--text)}
 .cxw+.cxw{margin-top:4px}
 table.cxt .pill{white-space:normal;line-height:1.35;padding:3px 9px;display:inline-block}
 table.cxt tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--text) 2.5%,transparent)}
+/* v17.04 business model + daily */
+.bm-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.bm-goals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.bm-goal{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}
+.bm-lab{font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);display:block}
+.bm-gn{display:flex;align-items:baseline;gap:8px;margin-top:4px;flex-wrap:wrap}
+.bm-gn b{font-size:26px;font-weight:600;letter-spacing:-.02em;color:var(--text)}
+.bm-gn>span{color:var(--muted);font-size:12px}
+.bm-flow{display:grid;grid-template-columns:1.9fr .8fr .9fr 1.1fr 1.2fr;gap:24px;align-items:start}
+.bm-col{position:relative;min-width:0}
+.bm-col h4,.bm-under h4{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;margin:0 0 8px}
+.bm-col+.bm-col::before{content:'\2192';position:absolute;left:-19px;top:46px;color:var(--dim);font-size:15px}
+.bm-box,.bm-stage,.dy-card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;text-align:left;color:var(--text);min-width:0}
+.bm-box:hover,.bm-stage:hover,.bm-row:hover,.dy-card:hover,.bm-foot:hover{border-color:var(--line2)}
+.bm-stat{display:flex;align-items:baseline;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.bm-stat b{font-size:22px;font-weight:600;letter-spacing:-.02em}
+.bm-stat span{font-size:12px;color:var(--muted)}
+.bm-mini{font-size:11.5px;color:var(--muted);margin:-2px 0 8px;line-height:1.45}
+.bm-price{font-size:11px;color:var(--dim);font-family:var(--mono);margin-top:4px}
+.bm-nt{font-size:10px;font-family:var(--mono);color:var(--gold);font-weight:500;letter-spacing:0}
+.bm-rowh,.bm-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.bm-rowh{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);padding:0 12px 4px}
+.bm-rv{display:grid;grid-template-columns:64px 44px 64px;gap:6px;text-align:right}
+.bm-rv i{font-style:normal} .bm-rv b{font-weight:600}
+.bm-row{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 12px;margin-bottom:5px;font-size:12.5px}
+.bm-rn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.bm-row .bm-marks{grid-column:1/-1;margin-top:2px}
+.bm-off{font-style:normal;font-family:var(--mono);font-size:9px;color:var(--bad);border:1px solid currentColor;border-radius:99px;padding:0 5px;margin-left:4px}
+.bm-dash{color:var(--dim)}
+.bm-foot{display:block;border:1px dashed var(--line2);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:12px;color:var(--muted);line-height:1.6}
+.bm-foot b{color:var(--text)}
+.bm-reasons{margin:0 0 8px 16px;padding:0;font-size:12px;color:var(--muted);line-height:1.5}
+.bm-reasons b{color:var(--text)}
+.bm-split{display:flex;gap:6px;margin:2px 0 6px;font-size:11px;color:var(--muted)}
+.bm-split span{flex:1;border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+.bm-split b{display:block;font-size:17px;color:var(--text)}
+.bm-split .hot{border-color:var(--bad);background:var(--bad-soft)}
+.bm-under{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;margin-top:16px;align-items:start}
+.bm-life{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.bm-stage{padding:10px}
+.bm-stage.worst{border-color:var(--bad);box-shadow:inset 0 3px 0 var(--bad)}
+.bm-sl{display:block;font-weight:600;font-size:12.5px}
+.bm-sn{display:block;font-size:10.5px;color:var(--dim);margin-bottom:6px}
+.bm-worst{font-style:normal;font-family:var(--mono);font-size:9px;background:var(--bad);color:#fff;border-radius:99px;padding:1px 6px;margin-left:4px;vertical-align:middle}
+.bm-s3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;font-size:10px;color:var(--muted);margin-bottom:6px}
+.bm-s3 b{display:block;font-size:16px;color:var(--text);font-weight:600}
+.bm-auto{margin:6px 0 0;padding:6px 0 0 14px;border-top:1px solid var(--line);font-size:10.5px;color:var(--muted);line-height:1.45}
+.bm-auto.none{padding-left:0;color:var(--dim)}
+.bm-auto b{color:var(--text)}
+.bm-marks{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.bm-mark{font-family:var(--mono);font-size:9.5px;border:1px solid var(--violet);color:var(--violet);background:transparent;border-radius:99px;padding:1px 7px;cursor:pointer}
+.bm-mark.more{border-style:dashed}
+.bm-gets{background:var(--panel2);border:1px dashed var(--line2);border-radius:var(--r);padding:12px 14px}
+.bm-get ul{margin:4px 0 10px 16px;padding:0;font-size:11.5px;color:var(--muted);line-height:1.5}
+.bm-other{margin-top:12px}
+.bm-chg{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.bm-chg-d{font-family:var(--mono);font-size:10.5px;color:var(--violet)}
+.bm-chg-t{color:var(--text);margin:4px 0;font-size:13px;line-height:1.45}
+.dy-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:6px}
+.dy-card b{display:block;font-size:44px;font-weight:600;letter-spacing:-.03em;line-height:1.1;margin:6px 0 4px}
+@media(max-width:1180px){ .bm-flow{grid-template-columns:1fr 1fr;gap:14px} .bm-col+.bm-col::before{display:none} .bm-c1{grid-column:1/-1} .bm-under{grid-template-columns:1fr} .bm-life{grid-template-columns:repeat(4,minmax(0,1fr))} .dy-cards{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media(max-width:620px){ .bm-flow{grid-template-columns:1fr} .bm-c1{grid-column:auto} .bm-goals{grid-template-columns:1fr} .bm-life{grid-template-columns:1fr} .dy-card b{font-size:34px} .bm-rv{grid-template-columns:50px 38px 54px}
+  .bm-col+.bm-col::before{display:block;content:'\2193';position:static;text-align:center;margin:-6px 0 4px} }
 </style>
 </head>
 <body>
@@ -955,20 +1018,19 @@ table.cxt tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--text) 2
   <div class="brand"><div class="logo">RV</div><div><b>RV Terminal</b><span>resell vault ops</span></div><button type="button" class="sb-toggle gl-only" id="sbToggle" aria-label="Expand the sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
   <button type="button" class="sb-search gl-only" id="sbSearch" aria-label="Search pages and charts"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span class="lbl">Search pages</span><kbd>/</kbd></button>
   <nav aria-label="Dashboard sections">
-    <div class="navlab">Today</div>
-    <button data-v="command" class="on" aria-current="page"><span class="dot"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg><span class="lbl">Command</span></button>
-    <button data-v="recovery" data-hub="dotoday"><span class="dot"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.3 2.4 2.4 4.6-4.9"/></svg><span class="lbl">Do today</span><span class="sb-badge gl-only" id="sbBadgeToday" hidden></span></button>
-    <button data-v="projects"><span class="dot"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.2 4.5v15M14.8 4.5v9"/></svg><span class="lbl">Projects</span><span class="sb-count gl-only" id="sbProjN"></span><span class="sb-caret gl-only" id="sbProjCaret" role="button" aria-label="Show projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>
-    <div class="sb-sub gl-only" id="sbProjects"></div>
-    <div class="navlab">Money</div>
-    <button data-v="revenue" data-hub="revenue"><span class="dot"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.6 8.4a2.5 2.5 0 0 0-4.4 1.6c0 2.3.5 3.1 0 5.6h5.3M8.8 12.6h4.7"/></svg><span class="lbl">Revenue</span></button>
-    <button data-v="reports"><span class="dot"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.1A8 8 0 1 0 19.9 13H11z"/><path d="M14 3.6a8 8 0 0 1 6.4 6.4H14z"/></svg><span class="lbl">Reports</span></button>
-    <div class="navlab">Members</div>
-    <button data-v="growth" data-hub="growth"><span class="dot"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 16.5 5.5-5.5 4 4 7.5-7.5"/><path d="M15 7.5h5.5V13"/></svg><span class="lbl">Growth</span></button>
+    <div class="navlab">Every day</div>
+    <button data-v="daily" class="on" aria-current="page"><span class="dot"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg><span class="lbl">Daily</span></button>
+    <button data-v="joins" data-hub="joins"><span class="dot"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.5" cy="8.5" r="3.3"/><path d="M3.5 19.5a6 6 0 0 1 12 0"/><path d="M18.5 8v6M15.5 11h6"/></svg><span class="lbl">New joins</span></button>
     <button data-v="retention" data-hub="retention"><span class="dot"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.3"/><path d="M3 19.5a6 6 0 0 1 12 0"/><path d="M15.5 5.4a3.3 3.3 0 0 1 0 6.3M17.5 13.9a6 6 0 0 1 3.5 5.6"/></svg><span class="lbl">Retention</span></button>
-    <div class="navlab">Setup</div>
-    <button data-v="settings"><span class="dot"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg><span class="lbl">Account</span></button>
+    <div class="navlab">The business</div>
+    <button data-v="model"><span class="dot"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="9" width="5" height="6" rx="1.5"/><rect x="9.5" y="9" width="5" height="6" rx="1.5"/><rect x="16.5" y="9" width="5" height="6" rx="1.5"/><path d="M7.5 12h2M14.5 12h2"/></svg><span class="lbl">Business model</span></button>
+    <button data-v="growth" data-hub="growth"><span class="dot"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 16.5 5.5-5.5 4 4 7.5-7.5"/><path d="M15 7.5h5.5V13"/></svg><span class="lbl">Growth</span></button>
+    <button data-v="revenue" data-hub="money"><span class="dot"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.6 8.4a2.5 2.5 0 0 0-4.4 1.6c0 2.3.5 3.1 0 5.6h5.3M8.8 12.6h4.7"/></svg><span class="lbl">Money</span></button>
     <details id="navMore" open><summary>More</summary>
+      <button data-v="recovery" data-hub="dotoday"><span class="dot"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.3 2.4 2.4 4.6-4.9"/></svg><span class="lbl">Do today</span><span class="sb-badge gl-only" id="sbBadgeToday" hidden></span></button>
+      <button data-v="projects"><span class="dot"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.2 4.5v15M14.8 4.5v9"/></svg><span class="lbl">Projects</span><span class="sb-count gl-only" id="sbProjN"></span><span class="sb-caret gl-only" id="sbProjCaret" role="button" aria-label="Show projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>
+      <div class="sb-sub gl-only" id="sbProjects"></div>
+      <button data-v="settings"><span class="dot"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg><span class="lbl">Account</span></button>
       <button data-v="trials"><span class="dot"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h11M6.5 20.5h11"/><path d="M7.5 3.5c0 4.5 4.5 5.4 4.5 8.5s-4.5 4-4.5 8.5M16.5 3.5c0 4.5-4.5 5.4-4.5 8.5s4.5 4 4.5 8.5"/></svg><span class="lbl">Trials</span></button>
       <button data-v="changes"><span class="dot"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5 12.7 9l5.3 1.7-5.3 1.8L11 18l-1.7-5.5L4 10.7 9.3 9z"/><path d="m18.5 15.5.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg><span class="lbl">Pro revamp</span></button>
     </details>
@@ -1014,7 +1076,37 @@ table.cxt tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--text) 2
   <div class="pagehead" id="pageHead"><div><h2 id="phTitle">Command</h2><div class="ph-sub" id="phSub"></div></div><div class="ph-side" id="phSide"></div></div>
 
   <!-- COMMAND -->
-  <section class="view on" id="v-command">
+  <!-- DAILY · v17.04: the page that opens first -->
+  <section class="view on" id="v-daily">
+    <div class="dy-cards" id="dyCards"></div>
+    <div class="sec">Goals</div>
+    <div class="bm-goals clickable" id="dyGoals"></div>
+    <div class="sn" id="dySub" style="margin-top:10px"></div>
+  </section>
+
+  <!-- BUSINESS MODEL · v17.04: the whole business as one flow, read only -->
+  <section class="view" id="v-model">
+    <div class="bm-top">
+      <div class="tfbtns" id="bmPeriod" style="margin:0"><button data-p="month" class="on">This month</button><button data-p="d30">Last 30 days</button><button data-p="d90">Last 90 days</button></div>
+      <button type="button" class="tfbtn on" id="bmChgToggle">Changes shown</button>
+      <span class="sn" id="bmSub" style="margin:0"></span>
+    </div>
+    <div class="bm-goals" id="bmGoals"></div>
+    <div class="bm-flow" id="bmFlow">
+      <div class="bm-col bm-c1"><h4>1 · Channels</h4><div id="bmChannels"></div></div>
+      <div class="bm-col"><h4>2 · Free Discord</h4><div id="bmFree"></div></div>
+      <div class="bm-col"><h4>3 · Pro</h4><div id="bmPro"></div></div>
+      <div class="bm-col"><h4>4 · Elite</h4><div id="bmElite"></div></div>
+      <div class="bm-col"><h4>5 · Leaving and coming back</h4><div id="bmLeave"></div></div>
+    </div>
+    <div class="bm-under">
+      <div class="bm-lifewrap"><h4>The life of a Pro member</h4><div class="bm-life" id="bmLife"></div></div>
+      <div class="bm-gets"><h4>What members get</h4><div id="bmGets"></div></div>
+    </div>
+    <div class="bm-other" id="bmOther"></div>
+  </section>
+
+  <section class="view" id="v-command">
     <!-- v16.82 the cockpit: Louie, 26 Oct 2026, "i want the command area to be like this all on one page" -->
     <div class="ck" id="cockpit">
       <div class="ck-t ck-s6 ck-r1 clickable" id="ckMrr"><div class="ck-h"><div><h4>MRR</h4><p id="ckMrrSub">daily</p></div><div class="ck-leg"><span><i style="background:var(--accent)"></i>MRR</span><span><i style="background:var(--good)"></i>Daily change</span></div></div>
@@ -2564,7 +2656,7 @@ async function stripeAll(path, params, maxPages, label){
   }
   return out;
 }
-const BUILD = 'v17.03';
+const BUILD = 'v17.04';
 const ROSTER_BIN='6a92d90dda38895dfe1ff992';   /* dedicated roster bin — see record.rosterBin */
 const LEGACY_BINS_UNTIL=Date.UTC(2026,8,9);   /* v15.18: roster/botlinks/profit ride z in the main bundle; old bins stay readable until 9 Sep 2026 */
 const EMAILFLAGS_BIN='6a987bf7da38895dfe30ee33'; /* {emails:{email:{b,s,l,c}}} pushed by rv-emails/push_email_flags.py */
@@ -4612,7 +4704,7 @@ function setDelta(id, d, suffix){
   el.className = 'sub '+(d>0?'up':d<0?'down':'flat');
 }
 let lastM = null;
-const DATA_VIEWS=['command','reports','revenue','growth','joins','lurk','trials','retention','cancels','recovery','resigns','changes','expansion','attribution','affiliates'];
+const DATA_VIEWS=['daily','model','command','reports','revenue','growth','joins','lurk','trials','retention','cancels','recovery','resigns','changes','expansion','attribution','affiliates'];
 function setDataEmptyState(empty){
   DATA_VIEWS.forEach(v=>{
     const view=document.getElementById('v-'+v); if(!view) return;
@@ -4856,6 +4948,8 @@ const PAGE_DRAWS={
   revenue:[()=>drawMRRChart(), ()=>drawRevenuePage()],
   growth:[()=>drawJoinsBig(), ()=>drawJoinsNeeded(), ()=>drawNetFlow('chCancBig'), m=>drawGrowthFlow(m), m=>drawGrowthCharts(m), ()=>drawGrowthExtras()],
   attribution:[()=>drawAttribution(), ()=>drawAttrMonthly()],
+  daily:[()=>drawDailyPage()],
+  model:[()=>drawModelPage()],
   affiliates:[()=>drawAffiliatesPage()],
   projects:[()=>drawProjectsPage()],
   credits:[()=>drawCreditsPage()],
@@ -4873,9 +4967,9 @@ const PAGE_DRAWS={
   profit:[()=>{ void drawProfitPage(); }],
   emails:[()=>drawEmailsPage()]
 };
-const PAGE_LABEL={rewards:'Rewards',command:'Command',revenue:'Revenue',growth:'Growth',attribution:'Attribution',affiliates:'Affiliates',projects:'Projects',credits:'Credits',cancels:'Cancels',trials:'Trials',retention:'Retention',expansion:'Expansion',reports:'Reports',recovery:'Recovery',resigns:'Resign-ups',changes:'Pro revamp',lurk:'Lurk gap',countries:'Countries',profit:'Profit',emails:'Emails'};
+const PAGE_LABEL={daily:'Daily',model:'Business model',rewards:'Rewards',command:'Command',revenue:'Revenue',growth:'Growth',attribution:'Attribution',affiliates:'Affiliates',projects:'Projects',credits:'Credits',cancels:'Cancels',trials:'Trials',retention:'Retention',expansion:'Expansion',reports:'Reports',recovery:'Recovery',resigns:'Resign-ups',changes:'Pro revamp',lurk:'Lurk gap',countries:'Countries',profit:'Profit',emails:'Emails'};
 const pageDirty={};
-function currentView(){ const el=document.querySelector('.view.on'); return el&&el.id? el.id.slice(2) : 'command'; }
+function currentView(){ const el=document.querySelector('.view.on'); return el&&el.id? el.id.slice(2) : 'daily'; }
 function paintPage(v, m){
   const fns=PAGE_DRAWS[v]; if(!fns) return false;
   if(m==null) m=lastM; if(!m) return false;
@@ -13244,8 +13338,394 @@ function drawProjectsPage(){
     const st=pjState(); st.deleted=st.deleted||{}; st.deleted[p.id]=Date.now();
     st.items=st.items.filter(x=>x.id!==p.id); pjSel=null; pjSave(); drawProjectsPage(); };
 })();
+/* ---------- v17.04: Business model page + Daily page (Louie, 28 Nov 2026) ----------
+   "One page that shows the whole of Resell Vault as a flow, left to right, with live numbers on it."
+   READ ONLY: nothing here writes to S, Stripe, Discord or any list. Every number comes from what the
+   terminal already holds; where it cannot be worked out the box says "not tracked yet", never a guess.
+   Joins and cancels are the same customer-level events as coachJoins() / coachCancels(), so this page,
+   the Daily page and the Command tiles count the same people. A failed card is a cancel (one number). */
+const BM_GOALS={month:'2026-12', joins:150, cancels:150, elite:200};
+const BM_STAGES=[
+  {k:'m1', l:'Month 1', a:0, b:29, n:'day 0 to the first £28 charge'},
+  {k:'r1', l:'First renewal', a:30, b:36, n:'days 30 to 36'},
+  {k:'m2', l:'Month 2', a:37, b:59, n:'days 37 to 59'},
+  {k:'r2', l:'Second renewal', a:60, b:66, n:'days 60 to 66'},
+  {k:'m3', l:'Month 3', a:67, b:96, n:'days 67 to 96'},
+  {k:'m46', l:'Months 4 to 6', a:97, b:180, n:'days 97 to 180'},
+  {k:'m6', l:'Past 6 months', a:181, b:Infinity, n:'day 181 on'}];
+function bmStageOf(days){ for(let i=0;i<BM_STAGES.length;i++){ if(days>=BM_STAGES[i].a && days<=BM_STAGES[i].b) return BM_STAGES[i].k; } return days<0? 'm1' : 'm6'; }
+/* what we do to a member at each point. `tag` = the campaign prefix in the email log, so the box can
+   show how many went out in the period; no tag = not an email the log can count */
+const BM_AUTO={
+  m1:[{l:'Check-in email, day 3', tag:'ONBOARD-D3'}, {l:'Check-in email, day 10', tag:'ONBOARD-D10'}, {l:'Discord check-in, day 23'}],
+  r1:[{l:'First £28 charge'}],
+  m2:[{l:'Check-in email, day 45', tag:'ONBOARD-D45'}],
+  r2:[{l:'Free Elite month email, day 60', tag:'ONBOARD-D60-ELITE', exact:true}, {l:'Refer a friend, 3rd payment', tag:'REFER-3RD'}],
+  m3:[{l:'Free Elite month, reminder 1', tag:'ONBOARD-D60-ELITE-R1'}, {l:'Free Elite month, reminder 2', tag:'ONBOARD-D60-ELITE-R2'}, {l:'Free Elite month, last email', tag:'ONBOARD-D60-ELITE-FINAL'}],
+  m46:[{l:'Free Elite month run carries on for anyone not yet asked'}],
+  m6:[],
+  free:[{l:'Gate codes in Discord (VINTED, POKEMON, DROPS, STARTER)'}, {l:'Free member posts'}],
+  elite:[{l:'Elite check-in, 7 days before the first full Elite charge'}, {l:'Elite chase email (held)', tag:'ELITE-CHASE'}],
+  leave:[{l:'Goodbye email', tag:'SEQ-GOODBYE'}, {l:'Win-back, week 3', tag:'SEQ-W3'}, {l:'Win-back, month 3', tag:'SEQ-M3'}, {l:'Failed card emails', tag:'RECOVERY-'}, {l:'Save email to pending cancels', tag:'SAVE-'}]};
+const BM_CH=[
+  {k:'tiktok', l:'TikTok, my posts', n:'bio link KyApzbrVns and the old loui365 link'},
+  {k:'ads', l:'TikTok ads', n:'links made by the RV STATS bot', off:'off since 27 Nov 2026'},
+  {k:'web', l:'Website join button', n:'Tom’s invite j68ZEp8aXR'},
+  {k:'google', l:'Google Ads join page', n:'invite HwXKBnzMCw'},
+  {k:'vanity', l:'discord.gg/resellvault', n:'search, AI answers, word of mouth, untracked'},
+  {k:'members', l:'Members’ invite links', n:'every other invite link'},
+  {k:'vinted', l:'vintedresell.co.uk', n:'invite QN7qfkhgJA'},
+  {k:'back', l:'People coming back', n:'re-signups and win-back'}];
+const BM_GETS={
+  free:['The Discord community, no card needed','Live Vinted monitor feed on the site, free to watch','#reviews and the free member posts'],
+  pro:['Vinted monitor with your own filters, 60+ ready made filter channels','AutoBuy one-click checkout, AutoChat and Auto Offer','Drop alerts: sneakers, trading cards, in-store, misc, 100+ restock and release monitors','ACO botting, botting mentorship, 18% pay after success','AI suite, RV app, 44 guides, live calls every other Tuesday, shipping labels'],
+  elite:['Everything in Pro','Discount Hub: scored deal rooms and discount feeds','Wholesale monitors (UK and EU) and the private supplier line','Two more Vinted bots, AutoBuy on all three, AutoCop','1-on-1 call with Louie every month, Sunday group coaching call','AI plan builder, ACO marketplace, niche finder, Elite group']};
+const BM_UNTRACKED=new Set(['','vanity','inviter not tracked','deleted user','invite tracker','rv subscriptions','unknown']);
+function bmChannelOf(name){
+  const n=String(name||'').trim(), l=n.toLowerCase();
+  if(BM_UNTRACKED.has(l)) return 'vanity';
+  if(l==='rv.louie' || l==='loui365' || l==='louie.rvrv') return 'tiktok';
+  if(l==='rv stats') return 'ads';
+  if(l==='tommmy2024') return 'web';
+  const roles=(S.botLinks&&S.botLinks.invRoles)||null; if(roles && roles[n]==='google') return 'google';
+  return 'members';
+}
+function bmPeriod(pk, now){
+  const n=(now==null? Date.now() : now), d=new Date(n);
+  if(pk==='d30') return {k:'d30', t0:n-30*D, t1:n, label:'last 30 days'};
+  if(pk==='d90') return {k:'d90', t0:n-90*D, t1:n, label:'last 90 days'};
+  return {k:'month', t0:Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1), t1:n, label:d.toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})+' so far'};
+}
+/* one row per paid spell of a customer: the same merged intervals coachJoinsAll / coachCancelsAll walk */
+let _bmSp=null, _bmSpSrc=null;
+function bmSpells(){
+  const src=coachSubsLive(); if(_bmSp && _bmSpSrc===src) return _bmSp;
+  const tOf=x=>x.tier||tierOf(null,x.monthly), out=[];
+  byCust(src).forEach(list=>{
+    const metricList=list.map(x=>({created:stripeStartOf(x),canceled:stripeMetricEndOf(x),status:stripeMetricEndOf(x)?'canceled':x.status,monthly:x.monthly}));
+    mergeIvs(metricList).forEach((iv,i)=>{
+      if(!isFinite(iv[0])) return;
+      const sp={k:custKey(list[0]), list, s:iv[0], e:iv[1], first:i===0, sub:null, tierEnd:null, accEnd:null};
+      if(iv[1]!==Infinity){
+        const ended=list.filter(x=>stripeMetricEndOf(x)).sort((x,y)=>Math.abs(stripeMetricEndOf(x)-iv[1])-Math.abs(stripeMetricEndOf(y)-iv[1]))[0];
+        if(ended){ sp.sub=ended; sp.tierEnd=tOf(ended);
+          /* days as a member run to when paid access stops, not to the day they asked to cancel */
+          sp.accEnd=Math.max(iv[1], Number(actualEndOf(ended)||ended.cancelAt||ended.cpe||0)||0); }
+        else sp.noEvent=true;                     /* coachCancelsAll emits nothing for these either */
+      }
+      out.push(sp);
+    });
+  });
+  _bmSpSrc=src; return _bmSp=out;
+}
+function bmTierAt(sp, t){
+  const tOf=x=>x.tier||tierOf(null,x.monthly);
+  const live=sp.list.filter(x=>stripePaidAt(x,t));
+  if(!live.length) return sp.tierEnd || tOf(sp.list[sp.list.length-1]);
+  return live.some(x=>subTierAt(x,t)==='elite')? 'elite' : 'pro';
+}
+/* every stretch a customer spent on Elite, merged when the gap is under 3 days (a plan switch) */
+function bmEliteIvs(list){
+  const raw=[];
+  list.forEach(x=>{ if(!hasFirstPayment(x)) return;
+    const s=stripeStartOf(x), e=stripeMetricEndOf(x)||Infinity; if(!(e>s)) return;
+    const cuts=(planEventsFor(x)||[]).map(v=>v.t).filter(t=>t>s && t<e).sort((a,b)=>a-b);
+    const edges=[s].concat(cuts, [e]);
+    for(let i=0;i<edges.length-1;i++){ const a=edges[i], b=edges[i+1];
+      const mid=(b===Infinity)? a+3600000 : a+(b-a)/2;
+      if(subTierAt(x, mid)==='elite') raw.push([a,b]); }
+  });
+  raw.sort((a,b)=>a[0]-b[0]); const out=[];
+  raw.forEach(v=>{ const L=out[out.length-1]; if(L && v[0]<=L[1]+3*D){ if(v[1]>L[1]) L[1]=v[1]; } else out.push([v[0],v[1]]); });
+  return out;
+}
+function bmEmailCounts(P){
+  const by={}; let rows=[]; try{ rows=emailLogRows(); }catch(e){}
+  rows.forEach(r=>{ const t=Date.parse(String(r.d||'').slice(0,10)+'T12:00:00Z'); if(!(t>=P.t0-D/2 && t<=P.t1+D/2)) return;
+    const c=String(r.c||''); by[c]=(by[c]||0)+1; });
+  return (a)=>{ if(!a.tag) return null; let n=0;
+    Object.keys(by).forEach(c=>{ if(a.exact? (c===a.tag || /^-W\d+$/.test(c.slice(a.tag.length)) && c.indexOf(a.tag)===0) : c.indexOf(a.tag)===0) n+=by[c]; }); return n; };
+}
+function bmJournal(){ const j=S.emailFlags&&S.emailFlags.journal; return Array.isArray(j)? j : null; }
+function bmChangesFor(keys){ const j=bmJournal(); if(!j) return [];
+  const set=new Set([].concat(keys)); return j.filter(c=>c && set.has(c.st)).sort((a,b)=>String(b.date).localeCompare(String(a.date))); }
+function bmBuild(pk, now0){
+  const now=(now0==null? Date.now() : now0), P=bmPeriod(pk, now), inP=t=>t>=P.t0 && t<P.t1+1;
+  const m=lastM||{}, spells=bmSpells(), tOf=x=>x.tier||tierOf(null,x.monthly);
+  const out={P, now};
+  /* ---- joins and cancels: the page-wide totals ---- */
+  const starts=spells.filter(sp=>inP(sp.s) && sp.s<=now), ends=spells.filter(sp=>sp.e!==Infinity && !sp.noEvent && inP(sp.e));
+  out.joins=starts.length; out.firstTime=starts.filter(sp=>sp.first).length; out.back=starts.length-out.firstTime; out.cancels=ends.length;
+  /* ---- 1. channels ---- */
+  const BL=S.botLinks||{}, IDy=BL.invDays||null, dk0=dayKey(P.t0), dk1=dayKey(P.t1);
+  const idKeys=IDy? Object.keys(IDy).sort() : [], joinsTracked=!!(idKeys.length && idKeys[0]<=dk0);
+  const ch={}; BM_CH.forEach(c=>{ ch[c.k]=Object.assign({joins:null, paid:0, names:{}, payers:{}}, c); });
+  if(joinsTracked){ BM_CH.forEach(c=>{ if(c.k!=='back') ch[c.k].joins=0; });
+    idKeys.forEach(k=>{ if(k<dk0 || k>dk1) return; const row=IDy[k]||{};
+      Object.keys(row).forEach(nm=>{ const c=ch[bmChannelOf(nm==='other'? 'other member links' : nm)]; c.joins+=row[nm]; c.names[nm]=(c.names[nm]||0)+row[nm]; }); }); }
+  const hasRoles=!!BL.invRoles;
+  if(!hasRoles) ch.google.joins=null;            /* the Google invite's owner is not named in the sync yet */
+  ch.vinted.joins=null; ch.vinted.paid=null;     /* a bot-made link: its joins sit inside the bot total */
+  if(!hasRoles) ch.google.paid=null;
+  const lk=(m.lurk&&m.lurk.byU)? Object.values(m.lurk.byU) : [];
+  const seenPay={};
+  lk.forEach(r=>{ if(!inP(r.paidT)) return; const id=r.ck||r.u; if(!id || seenPay[id]) return; seenPay[id]=1;
+    const c=ch[bmChannelOf(r.inv)]; if(c.paid==null) return; c.paid++; const nm=r.inv||'inviter not tracked'; c.payers[nm]=(c.payers[nm]||0)+1; });
+  out.linkedPayers=Object.keys(seenPay).length;
+  ch.back.joins=null; ch.back.paid=out.back;
+  ch.members.inviters=Object.keys(ch.members.payers).filter(n=>n!=='DISBOARD').length;
+  out.channels=BM_CH.map(c=>{ const o=ch[c.k]; o.per100=(o.joins && o.paid!=null)? Math.round(o.paid/o.joins*1000)/10 : null; return o; })
+    .sort((a,b)=>(b.paid==null? -1 : b.paid)-(a.paid==null? -1 : a.paid));
+  out.joinsTracked=joinsTracked; out.joinsFrom=idKeys[0]||null;
+  /* the checkout answer, kept apart because it disagrees with the invite links */
+  const JA=(m.joinsAll||[]).filter(j=>inP(j.created) && !j.trialNP), src={};
+  JA.forEach(j=>{ const l=j.src? (srcLabel(j.src)||j.src) : 'Not answered'; src[l]=(src[l]||0)+1; });
+  out.checkout=Object.keys(src).map(l=>({l, n:src[l]})).sort((a,b)=>(a.l==='Not answered')-(b.l==='Not answered') || b.n-a.n); out.checkoutN=JA.length;
+  /* ---- 2. free Discord ---- */
+  const hist=BL.hist&&BL.hist.from&&Array.isArray(BL.hist.j)? BL.hist : null;
+  const joinsBetween=(a,b)=>{ if(!hist) return null; const h0=Date.parse(hist.from+'T00:00:00Z'); let n=0, any=false;
+    for(let t=Date.parse(dayKey(a)+'T00:00:00Z'); t<=b; t+=D){ const i=Math.round((t-h0)/D); if(i>=0 && i<hist.j.length){ n+=hist.j[i]||0; any=true; } } return any? n : null; };
+  let members=null; try{ members=lastSnapMembers(); }catch(e){}
+  const c0=P.t0-30*D, c1=P.t1-30*D, cohJ=joinsBetween(c0,c1);
+  const cohPaid=lk.filter(r=>r.joinT>=c0 && r.joinT<=c1 && (r.paidT-r.joinT)<=30*D).length;
+  out.free={members, joins:joinsBetween(P.t0,P.t1), cohFrom:dayKey(c0), cohTo:dayKey(c1), cohJoins:cohJ, cohPaid:cohJ? cohPaid : null,
+    paid30:cohJ? Math.round(cohPaid/cohJ*1000)/10 : null};
+  /* ---- 3. Pro: totals + the life of a Pro member ---- */
+  const open=spells.filter(sp=>sp.e===Infinity && sp.s<=now);
+  const tierNow=new Map(); open.forEach(sp=>tierNow.set(sp, sp.list.filter(x=>stripePaidAt(x,now)).some(x=>tOf(x)==='elite')? 'elite' : 'pro'));
+  const proNow=open.filter(sp=>tierNow.get(sp)==='pro'), eliteOpen=open.filter(sp=>tierNow.get(sp)==='elite');
+  const st={}; BM_STAGES.forEach(s=>{ st[s.k]={k:s.k, l:s.l, n:s.n, now:0, left:0, seen:0}; });
+  proNow.forEach(sp=>{ st[bmStageOf(Math.floor((now-sp.s)/D))].now++; });
+  const proEnds=ends.filter(sp=>sp.tierEnd==='pro');
+  const leftSet=new Map(); proEnds.forEach(sp=>{ const k=bmStageOf(Math.floor(((sp.accEnd||sp.e)-sp.s)/D)); st[k].left++; leftSet.set(sp,k); });
+  /* who passed through each stage in the period (was in it for at least a moment), Pro at the time */
+  spells.forEach(sp=>{ if(sp.noEvent) return; const end=(sp.e===Infinity)? now : (sp.accEnd||sp.e);
+    BM_STAGES.forEach(s=>{ if(leftSet.get(sp)===s.k){ st[s.k].seen++; return; }
+      const a=Math.max(sp.s+s.a*D, P.t0), b=Math.min(sp.s+(s.b===Infinity? 1e9 : s.b+1)*D, end, P.t1);
+      if(!(b>a)) return; if(bmTierAt(sp, a+1000)!=='pro') return; st[s.k].seen++; }); });
+  let worst=null;
+  out.stages=BM_STAGES.map(s=>{ const o=st[s.k]; o.rate=o.seen? Math.round(o.left/o.seen*1000)/10 : null;
+    if(o.seen>=10 && o.rate!=null && (!worst || o.rate>worst.rate)) worst=o; return o; });
+  if(worst && worst.left>0) worst.worst=true;
+  out.pro={now:proNow.length, isNew:starts.filter(sp=>bmTierAt(sp, sp.s+3600000)==='pro').length, left:proEnds.length};
+  /* ---- 4. Elite ---- */
+  let upRows=[]; try{ upRows=upgradeView().rows; }catch(e){}
+  const upBy={}; upRows.forEach(r=>{ (upBy[r.key]=upBy[r.key]||[]).push(r); });
+  const byC={}; spells.forEach(sp=>{ (byC[sp.k]=byC[sp.k]||[]).push(sp); });
+  const E={now:0, in:{free:0, paid:0, unsure:0, join:0, back:0}, inN:0, outLeft:{early:0, late:0}, outPro:{early:0, late:0}, outN:0, atStart:0};
+  Object.keys(byC).forEach(k=>{ const list=byC[k][0].list, ivs=bmEliteIvs(list); if(!ivs.length) return;
+    const firstEver=Math.min.apply(null, byC[k].map(sp=>sp.s));
+    ivs.forEach(iv=>{
+      if(iv[0]<=now && iv[1]===Infinity) E.now++;
+      if(iv[0]<=P.t0 && iv[1]>P.t0) E.atStart++;
+      if(inP(iv[0]) && iv[0]<=now){ E.inN++;
+        const up=(upBy[k]||[]).filter(r=>Math.abs(r.t-iv[0])<=3*D)[0];
+        if(up) E.in[up.type==='free'? 'free' : up.type==='paid'? 'paid' : 'unsure']++;
+        else if(Math.abs(firstEver-iv[0])<=D) E.in.join++;
+        else if(list.some(x=>tOf(x)!=='elite' && stripePaidAt(x, iv[0]-D))) E.in.unsure++;
+        else E.in.back++; }
+      if(iv[1]!==Infinity && inP(iv[1])){ E.outN++;
+        const chk=Math.min(now, iv[1]+3*D), stayed=list.some(x=>stripePaidAt(x, chk));
+        const early=(iv[1]-iv[0])<=63*D;
+        (stayed? E.outPro : E.outLeft)[early? 'early' : 'late']++; }
+    }); });
+  out.elite=E;
+  /* ---- 5. leaving and coming back ---- */
+  let reasons=[], asked=0, gave=0; try{ const W=cxSummary(cxRowsIn(P.t0,P.t1)); asked=W.total; gave=W.withReason; reasons=W.reasons.filter(r=>r.l!=='No reason given').slice(0,5).map(r=>({l:r.l, n:r.n})); }catch(e){}
+  let log=[]; try{ log=emailLogRows(); }catch(e){}
+  const byEm={}; log.forEach(r=>{ const c=String(r.c||''); if(!/^(SEQ-|WB-|WINBACK)/i.test(c)) return; const e=String(r.e||'').toLowerCase(); (byEm[e]=byEm[e]||[]).push(r); });
+  const via={}; let viaAny=0;
+  starts.filter(sp=>!sp.first).forEach(sp=>{ const ems=new Set(sp.list.map(x=>String(x.cemail||'').toLowerCase()).filter(Boolean)); let best=null;
+    ems.forEach(e=>{ (byEm[e]||[]).forEach(r=>{ const t=Date.parse(String(r.d||'').slice(0,10)+'T00:00:00Z'); if(isFinite(t) && t<=sp.s && (!best || t>best.t)) best={t, c:String(r.c)}; }); });
+    if(best){ const l=/^SEQ-GOODBYE/i.test(best.c)? 'Goodbye email' : /^SEQ-W3/i.test(best.c)? 'Win-back, week 3' : /^SEQ-M3/i.test(best.c)? 'Win-back, month 3' : /^WB-/i.test(best.c)? 'Win-back campaign' : best.c;
+      via[l]=(via[l]||0)+1; viaAny++; } });
+  out.leave={cancels:out.cancels, reasons, asked, gave, back:out.back, via:Object.keys(via).map(l=>({l, n:via[l]})).sort((a,b)=>b.n-a.n), viaNone:out.back-viaAny, emailLog:log.length>0};
+  out.email=bmEmailCounts(P);
+  return out;
+}
+/* December goals against where we are: number so far, pace needed, ahead or behind. Read only, the goals
+   are constants here (set by Louie 28 Nov 2026), nothing is written to the Goals card in Account. */
+function bmGoals(now0){
+  const now=(now0==null? Date.now() : now0), y=+BM_GOALS.month.slice(0,4), mo=+BM_GOALS.month.slice(5,7)-1;
+  const ms=Date.UTC(y,mo,1), me=Date.UTC(y,mo+1,1), days=Math.round((me-ms)/D);
+  const state= now<ms? 'pre' : now>=me? 'done' : 'live', t1=Math.min(now, me);
+  const f= state==='pre'? 0 : Math.min(1,(t1-ms)/(me-ms)), daysLeft=Math.max(0,(me-t1)/D);
+  const cur=new Date(now), c0=Date.UTC(cur.getUTCFullYear(), cur.getUTCMonth(), 1);
+  const a= state==='pre'? c0 : ms, b= state==='pre'? now : t1;
+  const joins=coachJoins(a,b), cancels=coachCancels(a,b).length;
+  let eliteNow=0, eliteStart=0;
+  const byC={}; bmSpells().forEach(sp=>{ byC[sp.k]=sp.list; });
+  Object.keys(byC).forEach(k=>{ bmEliteIvs(byC[k]).forEach(iv=>{ if(iv[0]<=t1 && iv[1]>t1) eliteNow++; if(iv[0]<=a && iv[1]>a) eliteStart++; }); });
+  const monthName=new Date(ms).toLocaleDateString('en-GB',{month:'long',timeZone:'UTC'}), curName=cur.toLocaleDateString('en-GB',{month:'long',timeZone:'UTC'});
+  const G={state, monthName, curName, days, daysLeft:Math.round(daysLeft*10)/10, f, eliteNow, eliteStart,
+    joins:{goal:BM_GOALS.joins, n:joins}, cancels:{goal:BM_GOALS.cancels, n:cancels}, elite:{goal:BM_GOALS.elite, n:eliteNow}};
+  if(state==='live'){
+    G.joins.need=daysLeft>0? Math.max(0,(BM_GOALS.joins-joins)/daysLeft) : 0; G.joins.ahead=joins>=BM_GOALS.joins*f;
+    G.cancels.room=BM_GOALS.cancels-cancels; G.cancels.cap=daysLeft>0? Math.max(0,(BM_GOALS.cancels-cancels)/daysLeft) : 0; G.cancels.ahead=cancels<=BM_GOALS.cancels*f;
+    G.elite.need=BM_GOALS.elite-eliteNow; G.elite.ahead=eliteNow>=eliteStart+(BM_GOALS.elite-eliteStart)*f;
+  }else if(state==='pre'){
+    G.joins.need=BM_GOALS.joins/days; G.cancels.cap=BM_GOALS.cancels/days; G.elite.need=BM_GOALS.elite-eliteNow;
+  }else{ G.joins.ahead=joins>=BM_GOALS.joins; G.cancels.ahead=cancels<BM_GOALS.cancels; G.elite.ahead=eliteNow>=BM_GOALS.elite; }
+  return G;
+}
+function bmGoalsHtml(G){
+  const one=n=>(Math.round(n*10)/10);
+  const chip=(ok,t)=>'<span class="chip '+(ok==null? 'flat' : ok? 'up' : 'down')+'">'+t+'</span>';
+  const tile=(lab, big, of, sub, c)=>'<div class="bm-goal"><span class="bm-lab">'+lab+'</span><div class="bm-gn"><b class="num">'+big+'</b><span>'+of+'</span>'+c+'</div><div class="sn">'+sub+'</div></div>';
+  const J=G.joins, C=G.cancels, E=G.elite;
+  if(G.state==='pre'){
+    return tile(G.monthName+' goal · joins', J.goal, 'starts 1 '+G.monthName.slice(0,3), one(J.need)+' a day needed · '+G.curName+' so far: '+J.n, chip(null,'not started'))
+      +tile(G.monthName+' goal · cancels', 'under '+C.goal, 'starts 1 '+G.monthName.slice(0,3), 'room for '+one(C.cap)+' a day · '+G.curName+' so far: '+C.n, chip(null,'not started'))
+      +tile(G.monthName+' goal · Elite', E.goal, 'at month end', E.n+' now · '+(E.need>0? 'needs +'+E.need : 'already there'), chip(null,'not started'));
+  }
+  const live=G.state==='live';
+  return tile(G.monthName+' · joins', J.n, 'of '+J.goal, live? (J.n>=J.goal? 'goal reached' : one(J.need)+' a day needed for the '+one(G.daysLeft)+' days left') : 'final', chip(J.ahead, J.ahead? 'ahead' : 'behind'))
+    +tile(G.monthName+' · cancels', C.n, 'of under '+C.goal, live? (C.room>0? 'room for '+C.room+' more · '+one(C.cap)+' a day' : 'over the line by '+(1-C.room)) : 'final', chip(C.ahead, C.ahead? 'ahead' : 'behind'))
+    +tile(G.monthName+' · Elite', E.n, 'of '+E.goal, live? (E.need>0? 'needs +'+E.need+' net by month end · started at '+G.eliteStart : 'goal reached') : 'final', chip(E.ahead, E.ahead? 'ahead' : 'behind'));
+}
+let bmPk='month', bmShowChg=true;
+try{ bmPk=localStorage.getItem('rv_bmperiod')||'month'; bmShowChg=localStorage.getItem('rv_bmchg')!=='0'; }catch(e){}
+const BM_NT='<span class="bm-nt">not tracked yet</span>';
+function bmMarks(keys, max){
+  if(!bmShowChg) return ''; const cs=bmChangesFor(keys); if(!cs.length) return '';
+  const fmt=d=>{ const t=Date.parse(String(d).slice(0,10)+'T12:00:00Z'); return isFinite(t)? new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}) : String(d); };
+  return '<div class="bm-marks">'+cs.slice(0,max||2).map(c=>'<button type="button" class="bm-mark" data-bmchg="'+esc(c.id)+'" title="'+esc(String(c.change||'').slice(0,140))+'">'+esc(fmt(c.date))+'</button>').join('')
+    +(cs.length>(max||2)? '<button type="button" class="bm-mark more" data-bmchgs="'+esc([].concat(keys).join(','))+'">+'+(cs.length-(max||2))+'</button>' : '')+'</div>';
+}
+function bmChangeHtml(c){
+  const b=c.baseline==null||c.baseline===''? 'none recorded' : (typeof c.baseline==='string'? c.baseline : JSON.stringify(c.baseline));
+  return '<div class="bm-chg"><div class="bm-chg-d">'+esc(c.date||'')+(c.ref? ' · '+esc(c.ref) : '')+'</div><div class="bm-chg-t">'+esc(c.change||'')+'</div>'
+    +'<div class="sn"><b>Baseline at the time:</b> '+esc(b)+'</div><div class="sn"><b>Review:</b> '+esc(c.review||'no date set')+'</div></div>';
+}
+function bmAutoHtml(k, D0){
+  const list=BM_AUTO[k]||[]; if(!list.length) return '<div class="bm-auto none">nothing queued here</div>';
+  return '<ul class="bm-auto">'+list.map(a=>{ const n=D0.email(a); return '<li>'+esc(a.l)+(n!=null? ' <b class="num">'+n+'</b>' : '')+'</li>'; }).join('')+'</ul>';
+}
+let _bmD=null;
+function drawModelPage(){
+  const root=document.getElementById('bmFlow'); if(!root || !lastM) return;
+  const Dm=_bmD=bmBuild(bmPk), G=bmGoals(), n0=v=>v==null? BM_NT : Number(v).toLocaleString('en-GB');
+  const set=(id,h)=>{ const e=document.getElementById(id); if(e) e.innerHTML=h; };
+  document.querySelectorAll('#bmPeriod button').forEach(b=>{ b.classList.toggle('on', b.dataset.p===bmPk);
+    b.onclick=()=>{ bmPk=b.dataset.p; try{ localStorage.setItem('rv_bmperiod', bmPk); }catch(e){} drawModelPage(); }; });
+  const tg=document.getElementById('bmChgToggle'); if(tg){ tg.classList.toggle('on', bmShowChg); tg.textContent=bmShowChg? 'Changes shown' : 'Changes hidden';
+    tg.onclick=()=>{ bmShowChg=!bmShowChg; try{ localStorage.setItem('rv_bmchg', bmShowChg? '1':'0'); }catch(e){} drawModelPage(); }; }
+  set('bmSub', Dm.P.label+' · '+Dm.joins+' joined or came back · '+Dm.cancels+' left'+(bmJournal()? '' : ' · changes: not tracked yet'));
+  set('bmGoals', bmGoalsHtml(G));
+  /* 1 channels */
+  const chRows=Dm.channels.map(c=>'<div class="bm-row clickable" data-bm="ch:'+c.k+'"><span class="bm-rn">'+esc(c.l)+(c.off? ' <i class="bm-off">off</i>' : '')+'</span>'
+    +'<span class="bm-rv"><b class="num">'+(c.k==='back'? '<span class="bm-dash">&middot;</span>' : n0(c.joins))+'</b><b class="num">'+n0(c.paid)+'</b><b class="num">'+(c.per100==null? (c.k==='back'? '<span class="bm-dash">&middot;</span>' : (c.joins==null||c.paid==null? BM_NT : '0')) : c.per100)+'</b></span>'
+    +bmMarks('ch:'+c.k, 1)+'</div>').join('');
+  const co=Dm.checkout.slice(0,7).map(x=>esc(x.l)+' <b class="num">'+x.n+'</b>').join(' · ');
+  set('bmChannels', '<div class="bm-rowh"><span>Channel</span><span class="bm-rv"><i>Joins</i><i>Paid</i><i>per 100</i></span></div>'+chRows
+    +'<div class="bm-foot clickable" data-bm="checkout"><span class="bm-lab">Checkout answer · '+Dm.checkoutN+' paid joins</span><span>'+(co||'no answers in this period')+'</span></div>'+bmMarks('channels', 2));
+  /* 2 free */
+  const F=Dm.free;
+  set('bmFree', '<div class="bm-box clickable" data-bm="free"><div class="bm-stat"><b class="num">'+n0(F.members)+'</b><span>members</span></div>'
+    +'<div class="bm-stat"><b class="num">'+n0(F.joins)+'</b><span>joined</span></div>'
+    +'<div class="bm-stat"><b class="num">'+(F.paid30==null? BM_NT : F.paid30+'%')+'</b><span>paid within 30 days</span></div>'+bmMarks('free', 2)+'</div>');
+  /* 3 pro */
+  set('bmPro', '<div class="bm-box clickable" data-bm="pro"><div class="bm-stat"><b class="num">'+n0(Dm.pro.now)+'</b><span>Pro now</span></div>'
+    +'<div class="bm-stat"><b class="num">'+n0(Dm.pro.isNew)+'</b><span>new Pro</span></div>'
+    +'<div class="bm-stat"><b class="num">'+n0(Dm.pro.left)+'</b><span>left from Pro</span></div>'
+    +'<div class="bm-price">£18 first month · £28 a month · £72 quarterly</div>'+bmMarks('pro', 2)+'</div>');
+  /* 4 elite */
+  const E=Dm.elite, eOut=E.outLeft.early+E.outLeft.late, ePro=E.outPro.early+E.outPro.late;
+  set('bmElite', '<div class="bm-box clickable" data-bm="elite"><div class="bm-stat"><b class="num">'+n0(E.now)+'</b><span>Elite now</span></div>'
+    +'<div class="bm-stat"><b class="num">'+E.inN+'</b><span>moved on to Elite</span></div>'
+    +'<div class="bm-mini">free month '+E.in.free+' · paid upgrade '+E.in.paid+' · straight join '+E.in.join+(E.in.back? ' · came back '+E.in.back : '')+(E.in.unsure? ' · unsure '+E.in.unsure : '')+'</div>'
+    +'<div class="bm-stat"><b class="num">'+E.outN+'</b><span>left Elite</span></div>'
+    +'<div class="bm-mini">gone '+eOut+' · back to Pro '+ePro+'</div>'
+    +'<div class="bm-split"><span class="'+((E.outLeft.early+E.outPro.early)>(E.outLeft.late+E.outPro.late)? 'hot' : '')+'"><b class="num">'+(E.outLeft.early+E.outPro.early)+'</b> first nine weeks</span><span><b class="num">'+(E.outLeft.late+E.outPro.late)+'</b> after that</span></div>'
+    +'<div class="bm-price">£60 a month</div>'+bmMarks('elite', 2)+'</div>');
+  /* 5 leaving */
+  const L=Dm.leave;
+  set('bmLeave', '<div class="bm-box clickable" data-bm="leave"><div class="bm-stat"><b class="num">'+L.cancels+'</b><span>cancels, failed cards included</span></div>'
+    +(L.reasons.length? '<ol class="bm-reasons">'+L.reasons.slice(0,3).map(r=>'<li>'+esc(r.l)+' <b class="num">'+r.n+'</b></li>').join('')+'</ol>' : '<div class="bm-mini">reasons: '+BM_NT+'</div>')
+    +'<div class="bm-stat"><b class="num">'+L.back+'</b><span>came back</span></div>'
+    +'<div class="bm-mini">'+(L.back? (L.via.length? L.via.slice(0,3).map(v=>esc(v.l)+' '+v.n).join(' · ')+(L.viaNone? ' · no win-back email '+L.viaNone : '') : (L.emailLog? 'none had a win-back email first' : 'win-back email: '+BM_NT)) : 'nobody in this period')+'</div>'
+    +bmMarks('leave', 2)+'</div>');
+  /* life of a Pro member */
+  set('bmLife', Dm.stages.map(s=>'<div class="bm-stage clickable'+(s.worst? ' worst' : '')+'" data-bm="st:'+s.k+'"><span class="bm-sl">'+esc(s.l)+(s.worst? ' <i class="bm-worst">worst</i>' : '')+'</span><span class="bm-sn">'+esc(s.n)+'</span>'
+    +'<div class="bm-s3"><span><b class="num">'+s.now+'</b>in it now</span><span><b class="num">'+s.left+'</b>left</span><span><b class="num">'+(s.rate==null? '&middot;' : s.rate+'%')+'</b>of '+s.seen+'</span></div>'
+    +bmAutoHtml(s.k, Dm)+bmMarks('pro:'+s.k, 2)+'</div>').join(''));
+  set('bmGets', ['free','pro','elite'].map(t=>'<div class="bm-get"><span class="bm-lab">'+(t==='free'? 'Free' : t==='pro'? 'Pro · £28' : 'Elite · £60')+'</span><ul>'+BM_GETS[t].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>').join(''));
+  set('bmOther', bmShowChg && bmChangesFor('all').length? '<span class="bm-lab">Whole business</span>'+bmMarks('all', 6) : '');
+  const view=document.getElementById('v-model');
+  view.querySelectorAll('[data-bmchg]').forEach(b=> b.onclick=ev=>{ ev.stopPropagation(); const c=(bmJournal()||[]).find(x=>x.id===b.dataset.bmchg); if(c) openModal('<h2>Change</h2>'+bmChangeHtml(c)); });
+  view.querySelectorAll('[data-bmchgs]').forEach(b=> b.onclick=ev=>{ ev.stopPropagation(); const cs=bmChangesFor(b.dataset.bmchgs.split(',')); openModal('<h2>Changes · '+cs.length+'</h2>'+cs.map(bmChangeHtml).join('')); });
+  view.querySelectorAll('[data-bm]').forEach(b=> b.onclick=()=>bmDetail(b.dataset.bm));
+  try{ enhanceInteractive(view); }catch(e){}
+}
+function bmDetail(key){
+  const Dm=_bmD; if(!Dm) return; const n0=v=>v==null? BM_NT : Number(v).toLocaleString('en-GB');
+  const row=(l,v)=>'<tr><td>'+l+'</td><td class="num" style="text-align:right">'+v+'</td></tr>', tbl=r=>'<table style="width:100%"><tbody>'+r+'</tbody></table>';
+  const chg=keys=>{ const cs=bmChangesFor(keys); return '<div class="sec" style="margin-top:16px">Changes · '+cs.length+'</div>'+(bmJournal()? (cs.length? cs.map(bmChangeHtml).join('') : '<div class="sn">none logged on this stage</div>') : '<div class="sn">'+BM_NT+'</div>'); };
+  const auto=k=>'<div class="sec" style="margin-top:16px">What we do here · sent in the period</div>'+bmAutoHtml(k, Dm);
+  const head=t=>'<h2>'+t+'</h2><div class="sn" style="margin-bottom:10px">'+esc(Dm.P.label)+'</div>';
+  let h='';
+  if(key.indexOf('ch:')===0){ const c=Dm.channels.find(x=>'ch:'+x.k===key); if(!c) return;
+    const names=Object.keys(c.names).sort((a,b)=>c.names[b]-c.names[a]), pay=Object.keys(c.payers).sort((a,b)=>c.payers[b]-c.payers[a]);
+    h=head(esc(c.l))+'<div class="sn">'+esc(c.n||'')+(c.off? ' · '+esc(c.off) : '')+'</div>'
+      +tbl(row('Discord joins', c.k==='back'? 'does not apply' : n0(c.joins))+row('Went on to pay', n0(c.paid))+row('Paid per 100 joins', c.per100==null? (c.k==='back'? 'does not apply' : BM_NT) : c.per100)
+        +(c.k==='members'? row('Members whose link brought a payer', c.inviters)+row('Members inviting (joins)', BM_NT) : '')
+        +(c.k==='back'? row('First time ever', Dm.firstTime)+row('All joins in the period', Dm.joins) : ''))
+      +(names.length? '<div class="sec" style="margin-top:16px">Joins by invite owner</div>'+tbl(names.map(n=>row(esc(n==='other'? 'other members (not split by the sync)' : n), c.names[n])).join('')) : '')
+      +(pay.length? '<div class="sec" style="margin-top:16px">Payers by invite owner</div>'+tbl(pay.slice(0,25).map(n=>row(esc(n), c.payers[n])).join('')) : '')
+      +'<div class="sn" style="margin-top:10px">'+(c.k==='back'? 'Counted from Stripe: a customer who paid before, left, and started paying again in the period. They also sit in the channel their Discord join came from.'
+        : c.k==='vinted'? 'This link was made by the bot, so its joins and payers sit inside the TikTok ads box until the sync counts joins by invite code.'
+        : c.k==='google' && c.joins==null? 'The sync names the six biggest invite owners only. The Google invite’s owner is not one of them yet.'
+        : c.k==='ads'? 'Every link the RV STATS bot made: per ad links, the ads fallback and vintedresell.co.uk.'
+        : 'Joins come from the invite tracker by who owns the link. Payers are the buyers the bot could link to a Discord join ('+Dm.linkedPayers+' in this period).')+'</div>'
+      +(Dm.joinsTracked? '' : '<div class="sn">Joins by invite: '+BM_NT+' for this period. The sync keeps them from '+esc(Dm.joinsFrom||'no date')+'.</div>')+chg([key]);
+  }else if(key==='checkout'){
+    h=head('Checkout answer')+'<div class="sn">What paying joiners picked for where they heard about us. '+Dm.checkoutN+' paid joins.</div>'+tbl(Dm.checkout.map(x=>row(esc(x.l), x.n)).join(''))+chg(['channels']);
+  }else if(key==='free'){ const F=Dm.free;
+    h=head('Free Discord')+tbl(row('Members now', n0(F.members))+row('Joined in the period', n0(F.joins))
+      +row('Paid within 30 days', F.paid30==null? BM_NT : F.paid30+'%')+row('That is', F.cohJoins==null? BM_NT : F.cohPaid+' of '+F.cohJoins.toLocaleString('en-GB')+' who joined '+F.cohFrom+' to '+F.cohTo))
+      +'<div class="sn" style="margin-top:8px">The rate uses the joins from 30 days earlier, the newest ones that have had their 30 days.</div>'+auto('free')+chg(['free']);
+  }else if(key==='pro'){
+    h=head('Pro')+tbl(row('Pro now', Dm.pro.now)+row('New Pro in the period', Dm.pro.isNew)+row('Left from Pro in the period', Dm.pro.left)
+      +row('First month', '£18')+row('Monthly', '£28')+row('Quarterly', '£72'))
+      +'<div class="sec" style="margin-top:16px">By stage</div><table style="width:100%"><thead><tr><th>Stage</th><th>In it now</th><th>Left</th><th>Passed through</th><th>Rate</th></tr></thead><tbody>'
+      +Dm.stages.map(s=>'<tr><td>'+esc(s.l)+(s.worst? ' <span class="pill bad">worst</span>' : '')+'</td><td class="num">'+s.now+'</td><td class="num">'+s.left+'</td><td class="num">'+s.seen+'</td><td class="num">'+(s.rate==null? '·' : s.rate+'%')+'</td></tr>').join('')+'</tbody></table>'+chg(['pro'].concat(BM_STAGES.map(s=>'pro:'+s.k)));
+  }else if(key.indexOf('st:')===0){ const s=Dm.stages.find(x=>'st:'+x.k===key); if(!s) return;
+    h=head(esc(s.l))+'<div class="sn">'+esc(s.n)+' as a member</div>'+tbl(row('Pro members in it now', s.now)+row('Left from it in the period', s.left)
+      +row('Passed through it in the period', s.seen)+row('Rate', s.rate==null? 'nobody passed through' : s.rate+'%'))
+      +'<div class="sn" style="margin-top:8px">Days as a member run to the day paid access stops. Rate = left, out of the Pro members who were in this stage at any point in the period.</div>'+auto(s.k)+chg(['pro:'+s.k]);
+  }else if(key==='elite'){ const E=Dm.elite;
+    h=head('Elite')+tbl(row('Elite now', E.now)+row('Elite at the start of the period', E.atStart)+row('Moved on to Elite', E.inN)
+      +row('· free month upgrade', E.in.free)+row('· paid upgrade', E.in.paid)+row('· straight join', E.in.join)+row('· came back straight to Elite', E.in.back)+row('· upgrade, kind not marked', E.in.unsure)
+      +row('Left Elite', E.outN)+row('· gone, first nine weeks', E.outLeft.early)+row('· gone, after that', E.outLeft.late)+row('· back to Pro, first nine weeks', E.outPro.early)+row('· back to Pro, after that', E.outPro.late)+row('Price', '£60 a month'))
+      +'<div class="sn" style="margin-top:8px">Free or paid comes from the Expansion page ledger. An upgrade it has not marked either way shows as not marked.</div>'+auto('elite')+chg(['elite']);
+  }else if(key==='leave'){ const L=Dm.leave;
+    h=head('Leaving and coming back')+tbl(row('Cancels, failed cards included', L.cancels)+row('Asked to cancel in #payment-logs', L.asked)+row('Gave a reason', L.gave)+row('Came back', L.back))
+      +'<div class="sec" style="margin-top:16px">Top reasons</div>'+(L.reasons.length? tbl(L.reasons.map(r=>row(esc(r.l), r.n)).join('')) : '<div class="sn">'+BM_NT+'</div>')
+      +'<div class="sec" style="margin-top:16px">Came back after which email</div>'+(L.back? tbl(L.via.map(v=>row(esc(v.l), v.n)).join('')+row('No win-back email before they returned', L.viaNone)) : '<div class="sn">nobody came back in this period</div>')
+      +'<div class="sn" style="margin-top:8px">The last win-back or goodbye email sent to them before the day they paid again.</div>'+auto('leave')+chg(['leave']);
+  }
+  if(h) openModal(h);
+}
+/* ---------- Daily: the page that opens first. The handful of numbers Louie checks every day. ---------- */
+function ukDayStart(t){ const p=ukParts(t); return Date.UTC(+p.year,+p.month-1,+p.day) - ukOffset(t); }
+function drawDailyPage(){
+  const root=document.getElementById('dyCards'); if(!root || !lastM) return;
+  const now=Date.now(), d0=ukDayStart(now), y0=ukDayStart(d0-3600000), d=new Date(now), m0=Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+  const J=(a,b)=>coachJoins(a,b), C=(a,b)=>coachCancels(a,b).length, G=bmGoals(now);
+  const mName=d.toLocaleDateString('en-GB',{month:'long',timeZone:'UTC'});
+  const card=(v, lab, big, sub)=>'<div class="dy-card clickable" data-go="'+v+'"><span class="bm-lab">'+lab+'</span><b class="num">'+big+'</b><span class="sn">'+sub+'</span></div>';
+  const eNet=G.state==='pre'? G.eliteNow-G.eliteStart : null;
+  root.innerHTML=card('joins','New joins today', J(d0,now+1), 'yesterday '+J(y0,d0)+' · last 7 days '+J(now-7*D,now+1)+' · '+mName+' '+J(m0,now+1))
+    +card('cancels','Cancels today', C(d0,now+1), 'yesterday '+C(y0,d0)+' · last 7 days '+C(now-7*D,now+1)+' · '+mName+' '+C(m0,now+1))
+    +card('expansion','Elite members', G.eliteNow, (eNet!=null? (eNet>=0? '+' : '')+eNet+' in '+mName+' · ' : '')+'goal '+BM_GOALS.elite+' at the end of '+G.monthName)
+    +card('retention','Paying members', (lastM.active!=null? lastM.active : '·'), 'Pro '+(lastM.pro!=null? lastM.pro : '·')+' · Elite '+(lastM.elite!=null? lastM.elite : '·'));
+  const g=document.getElementById('dyGoals'); if(g){ g.innerHTML=bmGoalsHtml(G); g.onclick=()=>switchView('model'); }
+  root.querySelectorAll('[data-go]').forEach(b=> b.onclick=()=>switchView(b.dataset.go));
+  try{ enhanceInteractive(document.getElementById('v-daily')); }catch(e){}
+  const s=document.getElementById('dySub'); if(s) s.textContent='Joins count first time and returning members. Cancels count failed cards. Tap a number for its page.';
+}
 /* ---------- phone tab bar + sidebar sheet (v15.93) — only visible under 620px ---------- */
-const MTABS=[{v:'command',label:'Command',icon:'◉'},{v:'recovery',label:'Do today',icon:'✓'},{v:'revenue',label:'Money',icon:'£'},{v:'growth',label:'Growth',icon:'↗'},{more:true,label:'More',icon:'⋯'}];
+const MTABS=[{v:'daily',label:'Daily',icon:'◉'},{v:'joins',label:'Joins',icon:'+'},{v:'retention',label:'Retention',icon:'♥'},{v:'model',label:'Model',icon:'→'},{more:true,label:'More',icon:'⋯'}];
 function mtabsBuild(){
   if(document.getElementById('mtabs')) return;
   const bg=document.createElement('div'); bg.id='mtabsBg'; bg.onclick=()=>sheetOpen(false); document.body.appendChild(bg);
@@ -13264,7 +13744,7 @@ function mtabsPaint(v){
 }
 try{ mtabsBuild(); }catch(e){}
 /* ---------- nav ---------- */
-const titles={ rewards:'Success rewards', emails:'Emails', command:'Command', reports:'Reports', revenue:'Revenue', profit:'Profit · real £ banked', credits:'Credits · free months & discounts', todo:'Planner', growth:'Growth', joins:'New joins', lurk:'Lurk gap · discord → paid', countries:'Countries', retention:'Retention', cancels:'Cancels', trials:'Trials', attribution:'Attribution', affiliates:'Affiliates', projects:'Projects', recovery:'Recovery', resigns:'Resign-ups', changes:'Pro revamp', expansion:'Expansion', goals:'Goals', settings:'Account'};
+const titles={ daily:'Daily', model:'Business model', rewards:'Success rewards', emails:'Emails', command:'Command', reports:'Reports', revenue:'Revenue', profit:'Profit · real £ banked', credits:'Credits · free months & discounts', todo:'Planner', growth:'Growth', joins:'New joins', lurk:'Lurk gap · discord → paid', countries:'Countries', retention:'Retention', cancels:'Cancels', trials:'Trials', attribution:'Attribution', affiliates:'Affiliates', projects:'Projects', recovery:'Recovery', resigns:'Resign-ups', changes:'Pro revamp', expansion:'Expansion', goals:'Goals', settings:'Account'};
 function enhanceInteractive(root){
   (root||document).querySelectorAll('.clickable,.hero,.alertline').forEach(el=>{
     if(el.matches('button,a,input,select,textarea')||typeof el.onclick!=='function') return;
@@ -13279,12 +13759,16 @@ document.addEventListener('keydown',e=>{
 /* v15.83: hubs. Every page keeps its own <section> (so every draw function, element id, deep link
    and #hash keeps working) — a hub is a tab strip rendered at the top of each member page, and one
    sidebar entry per hub. Goals folded into Account. */
+/* v17.04 — Louie, 28 Nov 2026: the menu follows how he uses it. Daily, New joins and Retention are one tap
+   away; Revenue and Reports are depth under Money; the old Command page is depth under Growth. Pages moved,
+   none removed: every <section>, draw function, element id and #hash is exactly as before. */
 const HUBS={ dotoday:{label:'Do today', views:['recovery','expansion','rewards','emails']},
-  revenue:{label:'Revenue', views:['revenue','profit','credits']},
-  growth:{label:'Growth', views:['growth','attribution','affiliates','joins','countries','lurk']},
-  retention:{label:'Retention', views:['retention','cancels','resigns']} };
+  joins:{label:'New joins', views:['joins','attribution','affiliates','countries','lurk']},
+  retention:{label:'Retention', views:['retention','cancels','resigns']},
+  growth:{label:'Growth', views:['growth','command']},
+  money:{label:'Money', views:['revenue','profit','credits','reports']} };
 const HUB_OF={}; Object.keys(HUBS).forEach(h=>HUBS[h].views.forEach(v=>{ HUB_OF[v]=h; }));
-const TAB_LABEL={recovery:'Recovery',expansion:'Expansion',rewards:'Rewards',emails:'Emails',revenue:'Overview',profit:'Profit',credits:'Credits',
+const TAB_LABEL={recovery:'Recovery',expansion:'Expansion',rewards:'Rewards',emails:'Emails',revenue:'Revenue',profit:'Profit',credits:'Credits',reports:'Reports',command:'Full dashboard',
   growth:'Growth',attribution:'Attribution',affiliates:'Affiliates',joins:'New joins',countries:'Countries',lurk:'Lurk gap',retention:'Retention',cancels:'Cancels',resigns:'Resign-ups'};
 function renderHubTabs(v){
   const view=document.getElementById('v-'+v); if(!view) return;
@@ -13332,12 +13816,12 @@ function glUpdated(now){ const lf=S.lastFetch, t=lf&&(lf.t||lf); if(!t) return '
   const m=Math.round(((now||Date.now())-t)/60000);
   if(m<1) return 'Updated just now'; if(m<60) return 'Updated '+m+' min ago';
   return 'Updated '+new Date(t).toLocaleString('en-GB',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short',timeZone:'Europe/London'}); }
-let glView='command';
+let glView='daily';
 function glPaint(v){ if(v) glView=v; v=glView;
   const n=glName(), set=(id,t)=>{ const e=document.getElementById(id); if(e) e.textContent=t; };
   set('tbWelcome', n? 'Welcome, '+n : 'Welcome back'); set('tbAv', (n||'RV').slice(0,1));
   const hub=HUB_OF[v];
-  set('phTitle', v==='command'? glGreeting()+(n? ', '+n : '') : hub? HUBS[hub].label : (titles[v]||v));
+  set('phTitle', v==='daily'? glGreeting()+(n? ', '+n : '') : hub? HUBS[hub].label : (titles[v]||v));
   const lu=document.getElementById('lastUpdated'), warn=lu && /older build/.test(lu.textContent||'');
   set('phSub', warn? lu.textContent : glUpdated());
   try{ ckPaintSide(v); }catch(e){}
@@ -13968,7 +14452,9 @@ async function fetchEmailFlags(force){
   if(!force && S.emailFlags && Date.now()-(S.emailFlags.at||0)<60*60*1000) return S.emailFlags;
   try{ const r=await fetchTimed('https://api.jsonbin.io/v3/b/'+EMAILFLAGS_BIN+'/latest',{headers:{'X-Master-Key':S.settings.binKey}});
     if(!r.ok) throw new Error('HTTP '+r.status); const j=await r.json(); const rec=(j&&j.record)||{};
-    S.emailFlags={at:Date.now(), updated:rec.updated||null, emails:rec.emails||{}, deskSent:Array.isArray(rec.deskSent)? rec.deskSent : []}; jset('rv_emailflags', S.emailFlags); }
+    S.emailFlags={at:Date.now(), updated:rec.updated||null, emails:rec.emails||{}, deskSent:Array.isArray(rec.deskSent)? rec.deskSent : [],
+      /* v17.04: the change journal rides this bin (push_email_flags.py), for the Business model page */
+      journal:Array.isArray(rec.journal)? rec.journal : ((S.emailFlags&&S.emailFlags.journal)||null)}; jset('rv_emailflags', S.emailFlags); }
   catch(e){ S.emailFlags=S.emailFlags||{at:Date.now(), updated:null, emails:null, error:String(e&&e.message||e)}; }
   return S.emailFlags;
 }
@@ -15345,7 +15831,7 @@ function blNormalize(rec){
     ? {t:a[0]*60000, sub:String(a[1]||''), cust:String(a[2]||''), reason:(a[3]>=0 && cxr[a[3]])||'', said:a[4]||'', way:a[5]||'', kept:a[6]||'', back:a[7]||'',
        more:a[8]||'', cmd:a[9]===1, days:(a[10]>=0? a[10] : null), amt:(a[11]||0)/100, tier:a[12]==='e'? 'elite':'pro', ends:a[13]? a[13]*60000 : null, note:a[14]||'', by:a[15]||''}
     : a).filter(x=>x && x.sub) : [];
-  return {v:rec.v||2, updated:rec.updated||'', links, days, hist, invDays:rec.invDays||null, staff, success, cx, cxDays:rec.cxDays||null};
+  return {v:rec.v||2, updated:rec.updated||'', links, days, hist, invDays:rec.invDays||null, invRoles:rec.invRoles||null, staff, success, cx, cxDays:rec.cxDays||null};
 }
 /* Union of two cash stores. Buckets: incoming wins per key (it is the fresher sweep); keys the
    incoming side lacks are kept. Metadata: the newer all-time pull (`updated`) keeps its `n`;
@@ -15531,7 +16017,7 @@ try{ const qm=/(?:^|&)q=(\d{4})-?Q([1-4])/i.exec(_hashParts[1]||''); if(qm){ rpQ
    page in the link opens; Account is only the landing page for a signed-out browser with no data. */
 if(titles[initialView]) switchView(initialView);
 else if(!S.settings.key && !(typeof sbReady==='function' && sbReady())) switchView('settings');
-else enhanceInteractive(document);
+else { switchView('daily'); enhanceInteractive(document); }   /* v17.04: the Daily page opens first */
 try{ const sp=JSON.parse(sessionStorage.getItem('rv_keep_scroll')||'null'); sessionStorage.removeItem('rv_keep_scroll');
   if(sp && sp.v===currentView() && Date.now()-sp.at<60000){ const mn=document.querySelector('.main');
     const back=()=>{ if(mn) mn.scrollTop=sp.y; }; back(); setTimeout(back,400); setTimeout(back,1500); } }catch(e){}
