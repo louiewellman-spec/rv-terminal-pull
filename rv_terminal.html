@@ -2681,7 +2681,7 @@ async function stripeAll(path, params, maxPages, label){
   }
   return out;
 }
-const BUILD = 'v17.11';
+const BUILD = 'v17.12';
 const ROSTER_BIN='6a92d90dda38895dfe1ff992';   /* dedicated roster bin — see record.rosterBin */
 const LEGACY_BINS_UNTIL=Date.UTC(2026,8,9);   /* v15.18: roster/botlinks/profit ride z in the main bundle; old bins stay readable until 9 Sep 2026 */
 const EMAILFLAGS_BIN='6a987bf7da38895dfe30ee33'; /* {emails:{email:{b,s,l,c}}} pushed by rv-emails/push_email_flags.py */
@@ -13680,7 +13680,7 @@ function bmAreaHtml(tab, A, B){
       return bmCard(esc(c.l)+(c.off? ' <i class="bm-off">off</i>' : ''), bmM('Paying members now', c.live, null, null, {single:true})+bmM('New paid members', c.paid, p.paid, true)
         +bmM('Discord joins', c.joins, p.joins, true)+bmM('Paid per 100 joins', c.per100, p.per100, true, {pts:true, na:'&middot;'})+bmMarks('ch:'+c.k, 2), 'ch:'+c.k); });
     const quiet=links.filter(c=>!live(c));
-    cards.push(bmCard('Quiet or not traced', quiet.map(c=>{ const p=chB(c.k);
+    const quietCard=(bmCard('Quiet or not traced', quiet.map(c=>{ const p=chB(c.k);
       return c.joins==null? '<div class="bm-m"><span class="bm-ml">'+esc(c.l)+'</span><b></b><span class="bm-mp"></span>'+BM_NT+'</div>' : bmM(esc(c.l)+' <small>joins</small>', c.joins, p.joins, true); }).join('')
       +bmM('New paid members, link not traced', Math.max(0, A.joins-A.linkedPayers), Math.max(0, B.joins-B.linkedPayers), null)
       +bmM('Paying members now, link not traced', A.liveTotal-A.liveLinked, null, null, {single:true})));
@@ -13695,7 +13695,7 @@ function bmAreaHtml(tab, A, B){
       bmCard('Paying members now, link by link <small>'+A.liveLinked+' of '+A.liveTotal+' traced</small>', lvTop.map(n=>bmM(esc(n), lv[n], null, null, {single:true})).join('')
         +(lvRest? bmM('Other members\u2019 links', lvRest, null, null, {single:true}) : '')||'<div class="sn">'+BM_NT+'</div>'),
       bmCard('Discord joins, link by link', owners.length? owners.map(n=>bmM(esc(n), own[n].a, A.joinsTracked && B.joinsTracked? own[n].b : null, true)).join('') : '<div class="sn">'+BM_NT+' for this period</div>'),
-      bmCard('Checkout answer <small>where paying joiners say they heard about us</small>', Object.keys(co).sort((x,y)=>(x==='Not answered')-(y==='Not answered') || co[y].a-co[x].a).map(l=>bmM(esc(l), co[l].a, co[l].b, l==='Not answered'? null : true)).join('')||'<div class="sn">no paid joins in this period</div>', 'checkout')]);
+      bmCard('Checkout answer <small>where paying joiners say they heard about us</small>', Object.keys(co).sort((x,y)=>(x==='Not answered')-(y==='Not answered') || co[y].a-co[x].a).map(l=>bmM(esc(l), co[l].a, co[l].b, l==='Not answered'? null : true)).join('')||'<div class="sn">no paid joins in this period</div>', 'checkout'), quietCard]);
   }
   if(tab==='free'){ const F=A.free, G=B.free, days=Math.max(1,(A.P.t1-A.P.t0)/D), daysB=Math.max(1,(B.P.t1-B.P.t0)/D);
     return sec([bmKpi('Members now', F.members, null, null, {single:true, key:'free'}), bmKpi('Joined', F.joins, G.joins, true), bmKpi('Joins a day', F.joins==null? null : r1(F.joins/days), G.joins==null? null : r1(G.joins/daysB), true),
