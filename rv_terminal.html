@@ -2095,7 +2095,7 @@ table.cxt tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--text) 2
       <div class="sn" style="margin-top:8px">The bars are <b>committed</b>: the share of each month's joiners who had <b>actually bought that far</b>. D7 is simply still paying a week in, but <b>D30 means they paid the renewal invoice and D60 means they paid two</b> — reaching day 30 on the books is not the same as buying month two, and a failed renewal sits in dunning looking retained for weeks. Members with a cancel booked are taken out too (guaranteed losses). Hover for the looser "still on the books" figure, how many of those never paid the renewal, and the raw "N have a cancel booked" count. This is the chart that says whether the free-trial test and onboarding changes are actually working — month-grain cohorts are too coarse to see it.</div></div>
     <div class="sec">Why they churn <span class="tag">voluntary vs payment failed · monthly</span></div>
     <div class="card"><div class="chartbox"><canvas id="chChurnMix"></canvas></div>
-      <div class="sn" style="margin-top:8px">Payment-failed churn is a dunning problem, not a product problem — if the red band grows, chase card updates before touching the offer. Click a bar to open Cancels for that period.</div></div>
+      <div class="sn" style="margin-top:8px">Each cancel is counted on the day the member asked to leave, the same count as the Daily and Business model pages, so a month includes members who have cancelled and still have paid time left. A failed payment counts as a cancel: it is someone choosing to leave. Click a bar to open Cancels for that period.</div></div>
     <div class="sec">Expansion emails <span class="tag">tenure windows · campaign stamps · outcomes auto-detected from stripe</span></div>
     <div class="card">
       <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
@@ -2683,7 +2683,7 @@ async function stripeAll(path, params, maxPages, label){
   }
   return out;
 }
-const BUILD = 'v17.13';
+const BUILD = 'v17.14';
 const ROSTER_BIN='6a92d90dda38895dfe1ff992';   /* dedicated roster bin — see record.rosterBin */
 const LEGACY_BINS_UNTIL=Date.UTC(2026,8,9);   /* v15.18: roster/botlinks/profit ride z in the main bundle; old bins stay readable until 9 Sep 2026 */
 const EMAILFLAGS_BIN='6a987bf7da38895dfe30ee33'; /* {emails:{email:{b,s,l,c}}} pushed by rv-emails/push_email_flags.py */
@@ -4397,9 +4397,16 @@ function compute(){
       return {t:p.t, life, row: life<=32*D? memRowOf(x,(x.reason==='payment_failed'||x.reason==='payment_disputed')?'payment failed':'voluntary') : null}; });
   }catch(e){ return []; } })();
   /* voluntary vs payment-failed churn trend (from engine churn lists, switches excluded) */
+  /* v17.14 — Louie, 29 Nov: "can u verify this data". The engine rows only count a member once paid access
+     has ENDED, so November read 127 while Daily and Business model said 172 (45 had asked to cancel and still
+     had paid time left). Now the same events as everywhere else: coachCancels, dated the day they asked.
+     `booked` = how many of those still have paid time running. Engine rows stay as the fallback. */
   const cancelsByMonth = monthRows.map(r=>{
-    const inv=r.lists.churn.filter(c=>c.src==='payment failed').length;
-    return {label:r.label, vol:r.churnC-inv, invol:inv, partial:r.partial}; });
+    let cc=null; try{ cc=coachCancels(r.start, Math.min(r.end, now+1)); }catch(e){ cc=null; }
+    if(!cc){ const inv0=r.lists.churn.filter(c=>c.src==='payment failed').length;
+      return {label:r.label, vol:r.churnC-inv0, invol:inv0, partial:r.partial, booked:null}; }
+    const inv=cc.filter(x=>x.reason==='payment_failed'||x.reason==='payment_disputed').length;
+    return {label:r.label, vol:cc.length-inv, invol:inv, partial:r.partial, booked:cc.filter(x=>x.status!=='canceled').length}; });
   /* CMGR + straight-line forecast pace. Same-day-of-month anniversary, clamped to month length
      (naive setUTCMonth on the 29th-31st overflows into the next month). Both ends use the
      same Stripe-metric MRR basis. */
@@ -7702,7 +7709,9 @@ function drawRetentionPage(){
     charts.chChurnMix=new Chart(cmv,{type:'bar',data:{labels:rows.map(r=>r.label+(r.partial?' ·':'')),datasets:[
       {label:'Voluntary',data:rows.map(r=>r.vol),backgroundColor:rgbaOf(PAL.gold,.75),stack:'c',borderRadius:3},
       {label:'Payment failed',data:rows.map(r=>r.invol),backgroundColor:rgbaOf(PAL.bad,.75),stack:'c',borderRadius:3}
-    ]},options:{...op,
+    ]},options:{...op,plugins:{...op.plugins,tooltip:{...TT,callbacks:{...TT.callbacks,
+        footer:items=>{ const r=items.length&&rows[items[0].dataIndex]; if(!r) return '';
+          return 'Total '+(r.vol+r.invol)+(r.booked? ' · '+r.booked+' of them asked to cancel and still have paid time left' : ''); }}}},
       onClick:(e,els,c)=>{ const pts=c.getElementsAtEventForMode(e,'index',{intersect:false},true);
         if(pts.length && lastM){ const r=(lastM.waterfall||[])[pts[0].index];
           if(r){ caRange={t0:r.start, t1:Math.min(r.end-1,Date.now()), label:r.label}; caF='all'; switchView('cancels'); drawCancelsPage(); } } },
