@@ -1102,6 +1102,8 @@ table.cxt tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--text) 2
     <div class="dy-cards" id="dyCards"></div>
     <div class="sec">Goals</div>
     <div class="bm-goals clickable" id="dyGoals"></div>
+    <div class="sec" id="dyPaidH">New paid members · last 7 days</div>
+    <div class="bm-two" id="dyPaid"></div>
     <div class="sn" id="dySub" style="margin-top:10px"></div>
   </section>
 
@@ -2681,7 +2683,7 @@ async function stripeAll(path, params, maxPages, label){
   }
   return out;
 }
-const BUILD = 'v17.12';
+const BUILD = 'v17.13';
 const ROSTER_BIN='6a92d90dda38895dfe1ff992';   /* dedicated roster bin — see record.rosterBin */
 const LEGACY_BINS_UNTIL=Date.UTC(2026,8,9);   /* v15.18: roster/botlinks/profit ride z in the main bundle; old bins stay readable until 9 Sep 2026 */
 const EMAILFLAGS_BIN='6a987bf7da38895dfe30ee33'; /* {emails:{email:{b,s,l,c}}} pushed by rv-emails/push_email_flags.py */
@@ -4574,7 +4576,7 @@ function compute(){
   const lkByCust=(lurk&&lurk.byCust)||{};
   const mapJoin = x=>({
     date: dayKey(x.created), created:x.created, cc: countryOf(x), tier: tOf(x), monthly: x.monthly, status: x.status, cape: !!x.cape,
-    resign: isResign(x), nowActive: isLiveNow(x),
+    resign: isResign(x), nowActive: isLiveNow(x), cky: custKey(x),
     code: x.code||null, ck: codeKind(x.code),
     aff: codeKind(x.code)==='aff',
     duser: nameOf(x), bn: !isHandle(x),
@@ -13529,6 +13531,13 @@ function bmBuild(pk, now0, Pover){
   const JA=(m.joinsAll||[]).filter(j=>inP(j.created) && !j.trialNP), src={};
   JA.forEach(j=>{ const l=j.src? (srcLabel(j.src)||j.src) : 'Not answered'; src[l]=(src[l]||0)+1; });
   out.checkout=Object.keys(src).map(l=>({l, n:src[l]})).sort((a,b)=>(a.l==='Not answered')-(b.l==='Not answered') || b.n-a.n); out.checkoutN=JA.length;
+  /* v17.13 — Louie, 29 Nov: "paid from where and paid for what, raw number, compared to previous 7 days".
+     What each new paid member said they were joining for (checkout answer, else the gate code), one per
+     new paid member so the rows add up to the joins figure. */
+  const jaBy={}; (m.joinsAll||[]).forEach(j=>{ if(j.cky && j.why) (jaBy[j.cky]=jaBy[j.cky]||[]).push(j); });
+  const why={}; starts.forEach(sp=>{ const r=(jaBy[sp.k]||[]).slice().sort((x,y)=>Math.abs(x.created-sp.s)-Math.abs(y.created-sp.s))[0];
+    const l=r? (whyLabel(r.why)||'No answer given') : 'No answer given'; why[l]=(why[l]||0)+1; });
+  out.why=Object.keys(why).map(l=>({l, n:why[l]})).sort((a,b)=>(a.l==='No answer given')-(b.l==='No answer given') || b.n-a.n);
   /* ---- 2. free Discord ---- */
   const hist=BL.hist&&BL.hist.from&&Array.isArray(BL.hist.j)? BL.hist : null;
   const joinsBetween=(a,b)=>{ if(!hist) return null; const h0=Date.parse(hist.from+'T00:00:00Z'); let n=0, any=false;
@@ -13879,8 +13888,34 @@ function drawDailyPage(){
     +card('retention','Paying members', (lastM.active!=null? lastM.active : '·'), 'Pro '+(lastM.pro!=null? lastM.pro : '·')+' · Elite '+(lastM.elite!=null? lastM.elite : '·'));
   const g=document.getElementById('dyGoals'); if(g){ g.innerHTML=bmGoalsHtml(G); g.onclick=()=>switchView('model'); }
   root.querySelectorAll('[data-go]').forEach(b=> b.onclick=()=>switchView(b.dataset.go));
+  try{ drawDailyPaid(now); }catch(e){ try{ console.warn('daily paid box', e); }catch(_){} }
   try{ enhanceInteractive(document.getElementById('v-daily')); }catch(e){}
   const s=document.getElementById('dySub'); if(s) s.textContent='Joins count first time and returning members. Cancels count failed cards. Tap a number for its page.';
+}
+/* v17.13 — Louie, 29 Nov: "a box like last 7 days paid from where and paid for what, raw number, compared to
+   previous 7 days". Same build as the Business model page (bmBuild), so the numbers match Acquisition. */
+function drawDailyPaid(now){
+  const box=document.getElementById('dyPaid'), hd=document.getElementById('dyPaidH'); if(!box) return;
+  const A=bmBuild('d7', now), B=bmBuild(null, now, bmPrevPeriod(A.P));
+  const chB=k=>B.channels.find(c=>c.k===k)||{};
+  const links=A.channels.filter(c=>c.k!=='back' && c.paid!=null && ((c.paid||0)+(chB(c.k).paid||0)>0))
+    .sort((x,y)=>(y.paid||0)-(x.paid||0) || (chB(y.k).paid||0)-(chB(x.k).paid||0));
+  const ntA=Math.max(0, A.joins-A.linkedPayers), ntB=Math.max(0, B.joins-B.linkedPayers);
+  const from=bmM('<b style="font-size:inherit;font-weight:600;color:var(--text)">All new paid members</b>', A.joins, B.joins, true)
+    +links.map(c=>bmM(esc(c.l)+(c.off? ' <i class="bm-off">off</i>' : ''), c.paid, chB(c.k).paid, true)).join('')
+    +bmM('Link not traced', ntA, ntB, null)
+    +'<div class="sn" style="margin-top:8px">'+A.back+' of the '+A.joins+' were old members coming back (before '+B.back+'). They mostly sit under link not traced.</div>';
+  const wy={}; A.why.forEach(x=>{ (wy[x.l]=wy[x.l]||{a:0,b:0}).a=x.n; }); B.why.forEach(x=>{ (wy[x.l]=wy[x.l]||{a:0,b:0}).b=x.n; });
+  const wk=Object.keys(wy).sort((x,y)=>(x==='No answer given')-(y==='No answer given') || wy[y].a-wy[x].a || wy[y].b-wy[x].b);
+  const eA=A.joins-A.pro.isNew, eB=B.joins-B.pro.isNew;
+  const what=wk.map(l=>bmM(esc(l), wy[l].a, wy[l].b, l==='No answer given'? null : true)).join('')
+    +'<h5 style="margin-top:12px">Plan they started on</h5>'+bmM('Pro', A.pro.isNew, B.pro.isNew, true)+bmM('Elite', eA, eB, true);
+  box.innerHTML='<div class="bm-card clickable" data-go="model:acq"><h5>Paid from where <small>the link they joined the Discord through</small></h5>'+from+'</div>'
+    +'<div class="bm-card clickable" data-go="attribution"><h5>Paid for what <small>what they said they were joining for</small></h5>'+what+'</div>';
+  if(hd) hd.textContent='New paid members · last 7 days against the 7 days before';
+  box.querySelectorAll('[data-go]').forEach(b=> b.onclick=()=>{ const g=b.dataset.go;
+    if(g.indexOf('model:')===0){ try{ bmTab=g.slice(6); localStorage.setItem('rv_bmtab', bmTab); bmPk='d7'; localStorage.setItem('rv_bmperiod','d7'); }catch(e){} switchView('model'); }
+    else switchView(g); });
 }
 /* ---------- phone tab bar + sidebar sheet (v15.93) — only visible under 620px ---------- */
 const MTABS=[{v:'daily',label:'Daily',icon:'◉'},{v:'joins',label:'Joins',icon:'+'},{v:'retention',label:'Retention',icon:'♥'},{v:'model',label:'Model',icon:'→'},{more:true,label:'More',icon:'⋯'}];
