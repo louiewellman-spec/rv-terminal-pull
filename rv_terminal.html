@@ -2683,7 +2683,7 @@ async function stripeAll(path, params, maxPages, label){
   }
   return out;
 }
-const BUILD = 'v17.18';
+const BUILD = 'v17.19';
 const MEMBER_DETAIL_BIN='6b0df64475de94618d38e68c';   /* v17.17: PII-free one-row-per-member detail for the analysis chats */
 const ROSTER_BIN='6a92d90dda38895dfe1ff992';   /* dedicated roster bin — see record.rosterBin */
 const LEGACY_BINS_UNTIL=Date.UTC(2026,8,9);   /* v15.18: roster/botlinks/profit ride z in the main bundle; old bins stay readable until 9 Sep 2026 */
@@ -16081,7 +16081,8 @@ function memberDetailRows(now0){
     const subAt=list.slice().sort((a,b)=>Math.abs(stripeStartOf(a)-L.s)-Math.abs(stripeStartOf(b)-L.s))[0]||null;
     const firstSub=list.slice().sort((a,b)=>stripeStartOf(a)-stripeStartOf(b))[0]||null;
     const j=near(jBy[k], L.s), jAns=near(jBy[k], L.s, x=>x.src), jWhy=near(jBy[k], L.s, x=>x.why), r=lk[k]||null;
-    const liveSubs=list.filter(x=>stripePaidAt(x,now)), open=L.e===Infinity || liveSubs.length>0;   /* v17.18: asked to cancel but paid time left = still here */
+    /* v17.19: stripePaidAt stops on the day a cancel is asked, so access still running = Stripe's own status */
+    const liveSubs=list.filter(x=>(x.status==='active'||x.status==='past_due'||x.status==='trialing') && hasFirstPayment(x)), open=L.e===Infinity || liveSubs.length>0;
     const st=!open? 'left' : (L.e!==Infinity || liveSubs.some(x=>x.cape||x.cancelAt))? 'pending_cancel' : liveSubs.some(x=>x.status==='past_due')? 'past_due' : 'paying';
     const endSub=L.sub||null;
     out.push({k:mdHash(String(k)),
