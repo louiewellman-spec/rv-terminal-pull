@@ -2683,7 +2683,8 @@ async function stripeAll(path, params, maxPages, label){
   }
   return out;
 }
-const BUILD = 'v17.16';
+const BUILD = 'v17.17';
+const MEMBER_DETAIL_BIN='6b0df64475de94618d38e68c';   /* v17.17: PII-free one-row-per-member detail for the analysis chats */
 const ROSTER_BIN='6a92d90dda38895dfe1ff992';   /* dedicated roster bin — see record.rosterBin */
 const LEGACY_BINS_UNTIL=Date.UTC(2026,8,9);   /* v15.18: roster/botlinks/profit ride z in the main bundle; old bins stay readable until 9 Sep 2026 */
 const EMAILFLAGS_BIN='6a987bf7da38895dfe30ee33'; /* {emails:{email:{b,s,l,c}}} pushed by rv-emails/push_email_flags.py */
@@ -16027,6 +16028,14 @@ async function pushSync(){
             headers:{'Content-Type':'application/json','X-Master-Key':S.settings.binKey}, body:rBody});
         }
       }catch(e){}
+      /* v17.17: the PII-free member detail bin. Only the runner (it holds the Stripe key) writes it, and it
+         never fails the main publish. */
+      try{ if(S.settings.key && MEMBER_DETAIL_BIN){
+        const md=memberDetailBundle();
+        await fetchTimed('https://api.jsonbin.io/v3/b/'+MEMBER_DETAIL_BIN, {method:'PUT',
+          headers:{'Content-Type':'application/json','X-Master-Key':S.settings.binKey}, body:JSON.stringify(md)}, 120000);
+        S._mdAt=Date.now(); S._mdCount=md.count;
+      } }catch(e){ try{ reportNonFatal('Member detail bin', e); }catch(e2){} }
       syncStatus('synced '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),'ok');
       /* mirror the aggregates-only stats to the public bin (readable without keys) */
       try{
@@ -16047,6 +16056,65 @@ async function pushSync(){
     if(syncPushQueued){ syncPushQueued=false; setTimeout(()=>void pushSync(),0); }
   }
   return ok;
+}
+/* v17.17 — the analysis chat (30 Nov): "the summary has totals per code, but not which member used which
+   code, so I couldn't tie the BLACKFRIDAY users to their Discord history". One row per customer who ever
+   paid, NO names, emails, Discord handles or Stripe ids: `k` is a one-way hash of the customer key, so rows
+   join to each other across publishes but not to a person. Same spells as Daily / Business model. */
+function mdHash(str){ let h1=0xdeadbeef^7, h2=0x41c6ce57^7;
+  for(let i=0;i<str.length;i++){ const c=str.charCodeAt(i); h1=Math.imul(h1^c, 2654435761); h2=Math.imul(h2^c, 1597334677); }
+  h1=Math.imul(h1^(h1>>>16), 2246822507)^Math.imul(h2^(h2>>>13), 3266489909); h2=Math.imul(h2^(h2>>>16), 2246822507)^Math.imul(h1^(h1>>>13), 3266489909);
+  return (4294967296*(2097151&h2)+(h1>>>0)).toString(36); }
+function memberDetailRows(now0){
+  const now=now0||Date.now(), m=lastM||{}, spells=bmSpells(), IH=S.invHist||{}, tOf=x=>x.tier||tierOf(null,x.monthly);
+  const dk=t=>(t && isFinite(t) && t!==Infinity)? dayKey(t) : null;
+  const bySp={}; spells.forEach(sp=>{ (bySp[sp.k]=bySp[sp.k]||[]).push(sp); });
+  const jBy={}; (m.joinsAll||[]).forEach(j=>{ if(j.cky) (jBy[j.cky]=jBy[j.cky]||[]).push(j); });
+  const lk={}; Object.values((m.lurk&&m.lurk.byU)||{}).forEach(r=>{ if(r.ck && !lk[r.ck]) lk[r.ck]=r; });
+  const near=(arr,t,f)=>(arr||[]).filter(f||(()=>true)).slice().sort((a,b)=>Math.abs(a.created-t)-Math.abs(b.created-t))[0]||null;
+  const out=[];
+  Object.keys(bySp).forEach(k=>{
+    const sps=bySp[k].slice().sort((a,b)=>a.s-b.s), L=sps[sps.length-1], list=L.list||[];
+    const inv=[]; list.forEach(x=>{ (IH[x.id]||[]).forEach(r=>{ if(r) inv.push({t:r[0]*60000, gbp:r[1], st:r[2]}); }); }); inv.sort((a,b)=>a.t-b.t);
+    const paid=inv.filter(r=>r.st==='p' && r.gbp>0.005);
+    const firstInv=inv.find(r=>r.t>=L.s-2*D) || null;
+    const subAt=list.slice().sort((a,b)=>Math.abs(stripeStartOf(a)-L.s)-Math.abs(stripeStartOf(b)-L.s))[0]||null;
+    const firstSub=list.slice().sort((a,b)=>stripeStartOf(a)-stripeStartOf(b))[0]||null;
+    const j=near(jBy[k], L.s), jAns=near(jBy[k], L.s, x=>x.src), jWhy=near(jBy[k], L.s, x=>x.why), r=lk[k]||null;
+    const open=L.e===Infinity, liveSubs=list.filter(x=>stripePaidAt(x,now));
+    const st=!open? 'left' : list.some(x=>x.status==='past_due' && liveSubs.indexOf(x)>=0)? 'past_due' : list.some(x=>liveSubs.indexOf(x)>=0 && (x.cape||x.cancelAt))? 'pending_cancel' : 'paying';
+    const endSub=L.sub||null;
+    out.push({k:mdHash(String(k)),
+      status:st, tier: open? (liveSubs.some(x=>tOf(x)==='elite')? 'elite' : 'pro') : (L.tierEnd||(subAt? tOf(subAt) : null)),
+      tierAtStart: bmTierAt(L, L.s+3600000), mrr: open? Math.round(liveSubs.reduce((a,x)=>a+(x.monthly||0),0)*100)/100 : 0,
+      firstPaid: dk(sps[0].s), start: dk(L.s), ended: open? null : dk(L.e), accessEnds: open? (function(){ const c=liveSubs.map(x=>x.cancelAt||0).filter(Boolean); return c.length? dk(Math.max.apply(null,c)) : null; })() : dk(L.accEnd),
+      endReason: open? null : (endSub && (endSub.reason==='payment_failed'||endSub.reason==='payment_disputed')? 'payment_failed' : 'voluntary'),
+      cancelAsked: (function(){ const c=list.map(x=>x.cancelRequested||0).filter(t=>t>=L.s); return c.length? dk(Math.max.apply(null,c)) : null; })(),
+      spells: sps.length, cameBack: sps.length>1, daysAwayBefore: sps.length>1? Math.round((L.s-sps[sps.length-2].e)/D) : null,
+      paidInvoices: paid.length, paidBeforeThisSpell: paid.filter(r=>r.t<L.s-2*D).length,
+      firstInvGBP: firstInv? (firstInv.st==='p'? firstInv.gbp : 0) : null, firstInvStatus: firstInv? ({p:'paid',v:'void',o:'open'})[firstInv.st] : null,
+      code: (subAt&&subAt.code)||null, firstCode: (firstSub&&firstSub.code)||null,
+      heard: jAns? (srcLabel(jAns.src)||jAns.src) : null, joiningFor: jWhy? whyLabel(jWhy.why) : null, country: (j&&j.cc)||null,
+      invite: r? bmChannelOf(r.inv) : null, discordJoined: r? dk(r.joinT) : null, hoursJoinToPay: r&&r.lagH!=null? Math.round(r.lagH*10)/10 : null,
+      trial: !!(subAt && subAt.trialEnd)});
+  });
+  return out.sort((a,b)=>String(b.start).localeCompare(String(a.start)));
+}
+const MD_COLS=['k','status','tier','tierAtStart','mrr','firstPaid','start','ended','accessEnds','endReason','cancelAsked','spells','cameBack','daysAwayBefore','paidInvoices','paidBeforeThisSpell','firstInvGBP','firstInvStatus','code','firstCode','heard','joiningFor','country','invite','discordJoined','hoursJoinToPay','trial'];
+function memberDetailBundle(now0){
+  const rows=memberDetailRows(now0);
+  return {updated:new Date().toISOString(), build:BUILD, count:rows.length,
+    fields:{k:'one-way hash of the customer, stable across publishes, never a name/email/id', status:'paying|pending_cancel|past_due|left',
+      tier:'now (or at the end of the last paid spell)', tierAtStart:'tier when the latest spell began', mrr:'GBP a month now (0 once left)',
+      firstPaid:'first ever paid day', start:'latest paid spell began', ended:'latest spell ended (Stripe metric: the day they asked to cancel, or the failed card)',
+      accessEnds:'paid access runs to', endReason:'voluntary|payment_failed (a failed card counts as a cancel)', cancelAsked:'day they asked to cancel in this spell',
+      spells:'paid spells ever (2+ = came back)', daysAwayBefore:'days between the previous spell and this one',
+      paidInvoices:'paid invoices on record (the store keeps the last 18 per subscription)', paidBeforeThisSpell:'paid invoices before the latest spell',
+      firstInvGBP:'what they paid for the first invoice of the latest spell (0 = free or voided)', code:'promo code on the latest spell', firstCode:'promo code on their first ever subscription',
+      heard:'checkout: where did you hear about us', joiningFor:'checkout: what are you joining for (or gate code)', invite:'Discord invite channel: tiktok|ads|web|google|vanity|members',
+      discordJoined:'day the bot saw them join the Discord', hoursJoinToPay:'hours from Discord join to paying', trial:'latest spell started on a trial'},
+    note:'Built by the RV terminal runner on the :02 and :32 ticks. Spells and cancels are the same events as the Daily and Business model pages (coachJoins / coachCancels). Rows are arrays in the order of cols: in Python, [dict(zip(rec["cols"], r)) for r in rec["rows"]].',
+    cols:MD_COLS, rows:rows.map(r=>MD_COLS.map(c=>r[c]===undefined? null : r[c]))};
 }
 function blNormalize(rec){
   /* v3 compact rows [tMin, u, tier, joinTMin, invIdx, id?] → the internal shape
