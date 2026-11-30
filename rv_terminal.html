@@ -2683,7 +2683,7 @@ async function stripeAll(path, params, maxPages, label){
   }
   return out;
 }
-const BUILD = 'v17.15';
+const BUILD = 'v17.16';
 const ROSTER_BIN='6a92d90dda38895dfe1ff992';   /* dedicated roster bin — see record.rosterBin */
 const LEGACY_BINS_UNTIL=Date.UTC(2026,8,9);   /* v15.18: roster/botlinks/profit ride z in the main bundle; old bins stay readable until 9 Sep 2026 */
 const EMAILFLAGS_BIN='6a987bf7da38895dfe30ee33'; /* {emails:{email:{b,s,l,c}}} pushed by rv-emails/push_email_flags.py */
@@ -15580,7 +15580,15 @@ let _sbBase=null;
 function sbRowKey(table,row){ return (SB_CONFLICT[table]||'').split(',').filter(c=>c!=='owner').map(c=>String(row[c])).join('|'); }
 function sbBaseFrom(shaped){ const base={}; Object.keys(shaped).forEach(t=>{ const m=base[t]={}; shaped[t].forEach(r=>{ m[sbRowKey(t,r)]=JSON.stringify(r); }); }); return base; }
 function sbBaseReset(){ try{ _sbBase=sbBaseFrom(sbShape()); }catch(e){ _sbBase=null; } }
+/* v17.16 — Louie, 30 Nov: "cancels today is bugged". Every cancel since 29 Nov went missing from the
+   terminal. Cause: a browser that opened the terminal pushed its whole cached copy of rv_subs (the
+   Supabase log shows 13 batches from Chrome at 21:35:47) before it had pulled, because with no baseline
+   every row counted as changed. That put old rows over the runner's fresh Stripe rows, and the runner,
+   believing they were already saved, never sent them again. Subscription, checkout and invoice rows come
+   only from Stripe, so only a device holding the Stripe key (the runner) ever writes them. */
+const SB_STRIPE_TABLES=new Set(['rv_subs','rv_sessions','rv_inv_hist']);
 function sbChangedRows(table, rows){
+  if(SB_STRIPE_TABLES.has(table) && !(S.settings && S.settings.key)) return [];
   if(!_sbBase || !_sbBase[table]){
     /* v16.15: never pulled this session. Sending everything would let a process that booted with an
        empty store (the headless runner, a fresh browser) write its defaults over real data, which is
