@@ -152,15 +152,19 @@ try{ vm.runInContext('scheduleSync=function(){}; try{ clearTimeout(syncTimer); }
     out.lane = SLOW? 'slow (6-hourly full pass)' : 'fast';
     log('refreshing from Stripe · '+out.lane+(fake?' (FAKE: '+path.basename(fake)+')':'')); await run('refresh()');
     out.subs=run('S.subs.length'); out.stripeCalls=stripeCalls;
-    /* 30 Nov 2026 diagnostic: cancels made since 29 Nov never reached Supabase. What does this tick hold
-       for one of them (matched by the last 6 characters only), and would the push send it? */
-    try{ out.diag=run(`(function(){ const m=x=>x&&x.id&&x.id.slice(-6)==='aCR2F0'; const f=(S.subs||[]).find(m);
-      const t=Date.UTC(2026,10,29,16); const base=(typeof _sbBase!=='undefined'&&_sbBase&&_sbBase.rv_subs)||null;
-      let b=null, bn=0; if(base) Object.keys(base).forEach(k=>{ try{ const r=JSON.parse(base[k]); if(r.data&&r.data.cancelRequested>t) bn++; if(k.slice(-6)==='aCR2F0') b={cape:r.data.cape, st:r.data.status}; }catch(e){} });
-      const ch=sbChangedRows('rv_subs', sbShape().rv_subs||[]);
-      return {fresh: f? {st:f.status, cape:f.cape, cr:!!f.cancelRequested} : 'missing', base:b, baseRows: base? Object.keys(base).length : null,
-        freshCancelReqSince29:(S.subs||[]).filter(x=>x.cancelRequested>t).length, baseCancelReqSince29:bn,
-        changedSubRows:ch.length, changedHasIt:ch.some(r=>m(r))}; })()`); }catch(e){ out.diag='diag failed: '+e.message; } out.mrr=run('Math.round(mrrAt(liveSubsList(), Date.now()))');
+    /* 30 Nov 2026: cancels made after 29 Nov ~16:30 never reached Supabase. The runner HAD them from Stripe,
+       but its own copy of "what Supabase holds" (the warm baseline the push diffs against) already said
+       cancelled, so the row was never sent again. Every 15 minutes, check the open subscriptions against what
+       Supabase really holds (one small read, ~75 KB) and re-send any row that differs. Self-healing, and the
+       count goes in the log: "resent" should fall to 0 on the next check once the rows have landed. */
+    const RECONCILE = E.RECONCILE==='1' || (d.getUTCMinutes()%15 < 5) || !warm;
+    if(RECONCILE){ try{ out.reconcile=await run(`(async function(){
+      const r=await sbPage('rv_subs','id,status,cape:data->cape,ca:data->cancelAt,cr:data->cancelRequested,pz:data->paused','status=in.(active,past_due,trialing,paused,incomplete,unpaid)', 5000);
+      const by={}; (S.subs||[]).forEach(x=>{ if(x&&x.id) by[x.id]=x; }); const n=v=>v==null? null : Number(v), bad=[];
+      (r||[]).forEach(x=>{ const s=by[x.id]; if(!s) return;
+        if(s.status!==x.status || !!s.cape!==!!x.cape || n(s.cancelAt)!==n(x.ca) || n(s.cancelRequested)!==n(x.cr) || !!s.paused!==!!x.pz) bad.push(x.id); });
+      if(typeof _sbBase!=='undefined' && _sbBase && _sbBase.rv_subs) bad.forEach(id=>{ delete _sbBase.rv_subs[id]; });
+      return {checked:(r||[]).length, resent:bad.length}; })()`); }catch(e){ out.reconcile='failed: '+e.message; } } out.mrr=run('Math.round(mrrAt(liveSubsList(), Date.now()))');
     /* SB_DRY=1: sign in + pull only. A dry run must NEVER upsert an old export over the live rows. */
     if(E.SB_DRY){ log('SB_DRY set — skipping sbPush()'); out.pushed='skipped (dry)'; }
     else { log('pushing to Supabase'); out.pushed=await run('sbPush()'); }
