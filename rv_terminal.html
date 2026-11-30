@@ -2683,7 +2683,7 @@ async function stripeAll(path, params, maxPages, label){
   }
   return out;
 }
-const BUILD = 'v17.14';
+const BUILD = 'v17.15';
 const ROSTER_BIN='6a92d90dda38895dfe1ff992';   /* dedicated roster bin — see record.rosterBin */
 const LEGACY_BINS_UNTIL=Date.UTC(2026,8,9);   /* v15.18: roster/botlinks/profit ride z in the main bundle; old bins stay readable until 9 Sep 2026 */
 const EMAILFLAGS_BIN='6a987bf7da38895dfe30ee33'; /* {emails:{email:{b,s,l,c}}} pushed by rv-emails/push_email_flags.py */
@@ -13536,10 +13536,19 @@ function bmBuild(pk, now0, Pover){
   out.channels=BM_CH.map(c=>{ const o=ch[c.k]; o.per100=(o.joins && o.paid!=null)? Math.round(o.paid/o.joins*1000)/10 : null; return o; })
     .sort((a,b)=>(b.paid==null? -1 : b.paid)-(a.paid==null? -1 : a.paid));
   out.joinsTracked=joinsTracked; out.joinsFrom=idKeys[0]||null;
-  /* the checkout answer, kept apart because it disagrees with the invite links */
-  const JA=(m.joinsAll||[]).filter(j=>inP(j.created) && !j.trialNP), src={};
-  JA.forEach(j=>{ const l=j.src? (srcLabel(j.src)||j.src) : 'Not answered'; src[l]=(src[l]||0)+1; });
-  out.checkout=Object.keys(src).map(l=>({l, n:src[l]})).sort((a,b)=>(a.l==='Not answered')-(b.l==='Not answered') || b.n-a.n); out.checkoutN=JA.length;
+  /* the checkout answer ("where did you hear about us"), kept apart because it disagrees with the invite links.
+     v17.15 — Louie, 30 Nov: "have acquisition invites and acquisition said". Now one answer per new paid
+     member (the answer nearest that spell's start), so the rows add up to the joins figure, plus who is
+     paying right now by answer and which invite link each answer group really came through. */
+  const jsBy={}; (m.joinsAll||[]).forEach(j=>{ if(j.cky && j.src) (jsBy[j.cky]=jsBy[j.cky]||[]).push(j); });
+  const saidOf=sp=>{ const r=(jsBy[sp.k]||[]).slice().sort((x,y)=>Math.abs(x.created-sp.s)-Math.abs(y.created-sp.s))[0];
+    return r? (srcLabel(r.src)||String(r.src)) : 'Not answered'; };
+  const lkCh={}; lk.forEach(r=>{ if(r.ck && !lkCh[r.ck]) lkCh[r.ck]=bmChannelOf(r.inv); });
+  const said={}, sOf=l=>said[l]||(said[l]={l, paid:0, live:0, via:{}});
+  starts.forEach(sp=>{ const o=sOf(saidOf(sp)); o.paid++; const c=lkCh[sp.k]||'none'; o.via[c]=(o.via[c]||0)+1; });
+  spells.forEach(sp=>{ if(sp.e===Infinity && sp.s<=now) sOf(saidOf(sp)).live++; });
+  out.said=Object.values(said).sort((a,b)=>(a.l==='Not answered')-(b.l==='Not answered') || b.live-a.live || b.paid-a.paid);
+  out.checkout=out.said.filter(x=>x.paid>0).map(x=>({l:x.l, n:x.paid})).sort((a,b)=>(a.l==='Not answered')-(b.l==='Not answered') || b.n-a.n); out.checkoutN=starts.length;
   /* v17.13 — Louie, 29 Nov: "paid from where and paid for what, raw number, compared to previous 7 days".
      What each new paid member said they were joining for (checkout answer, else the gate code), one per
      new paid member so the rows add up to the joins figure. */
@@ -13655,7 +13664,8 @@ function bmGoalsHtml(G){
     +tile(G.monthName+' · cancels', C.n, 'of under '+C.goal, live? (C.room>0? 'room for '+C.room+' more · '+one(C.cap)+' a day' : 'over the line by '+(1-C.room)) : 'final', chip(C.ahead, C.ahead? 'ahead' : 'behind'))
     +tile(G.monthName+' · Elite', E.n, 'of '+E.goal, live? (E.need>0? 'needs +'+E.need+' net by month end · started at '+G.eliteStart : 'goal reached') : 'final', chip(E.ahead, E.ahead? 'ahead' : 'behind'));
 }
-let bmPk='month', bmShowChg=true, bmTab='flow';
+let bmPk='month', bmShowChg=true, bmTab='flow', bmAcq='links';
+try{ if(localStorage.getItem('rv_bmacq')==='said') bmAcq='said'; }catch(e){}
 try{ bmPk=localStorage.getItem('rv_bmperiod')||'month'; bmShowChg=localStorage.getItem('rv_bmchg')!=='0'; bmTab=localStorage.getItem('rv_bmtab')||'flow'; }catch(e){}
 const BM_TABS=[['flow','Overview'],['acq','Acquisition'],['free','Free Discord'],['pro','Pro'],['elite','Elite'],['leave','Leaving']];
 /* change against the period before. goodUp: true = more is good, false = fewer is good, null = neither */
@@ -13691,6 +13701,29 @@ function bmAreaHtml(tab, A, B){
   const chB=k=>B.channels.find(c=>c.k===k)||{}, r1=v=>Math.round(v*10)/10;
   const sec=(kpis, cards, two)=>'<div class="bm-kpis">'+kpis.join('')+'</div>'+(cards.length? '<div class="bm-cards">'+cards.join('')+'</div>' : '')+(two&&two.length? '<div class="bm-two">'+two.join('')+'</div>' : '');
   if(tab==='acq'){
+    const tog='<div class="tfbtns" style="margin:0">'+[['links','From invite links'],['said','From what they said']].map(t=>'<button type="button" data-acq="'+t[0]+'"'+(t[0]===bmAcq? ' class="on"' : '')+'>'+t[1]+'</button>').join('')+'</div>';
+    if(bmAcq==='said'){
+      /* v17.15: the same page read from the checkout answer instead of the invite link */
+      const NA='Not answered', zero={paid:0, live:0, via:{}}, sA=l=>A.said.find(x=>x.l===l)||zero, sB=l=>B.said.find(x=>x.l===l)||zero;
+      const ansA=A.joins-sA(NA).paid, ansB=B.joins-sB(NA).paid, liveAns=A.said.reduce((a,x)=>a+(x.l===NA? 0 : x.live),0);
+      const pct=(n,d)=>d? Math.round(n/d*1000)/10 : null, chL=k=>k==='none'? 'link not traced' : ((BM_CH.find(c=>c.k===k)||{l:k}).l);
+      const viaLine=v=>Object.keys(v).sort((x,y)=>v[y]-v[x]).map(k=>esc(chL(k))+' <b class="num">'+v[k]+'</b>').join(' &middot; ');
+      const labs=[]; A.said.concat(B.said).forEach(x=>{ if(x.l!==NA && labs.indexOf(x.l)<0 && (x.paid||x.live)) labs.push(x.l); });
+      labs.sort((x,y)=>sA(y).live-sA(x).live || sA(y).paid-sA(x).paid || sB(y).paid-sB(x).paid);
+      const kp2=[bmKpi('New paid members', A.joins, B.joins, true), bmKpi('Answered the question', ansA, ansB, true), bmKpi('Did not answer', A.joins-ansA, B.joins-ansB, null),
+        bmKpi('Paying members now with an answer', liveAns, null, null, {single:true, note:'of '+A.liveTotal+' paying now'})];
+      const cards2=labs.map(l=>{ const x=sA(l), y=sB(l);
+        return bmCard('Said: '+esc(l), bmM('Paying members now', x.live, null, null, {single:true})+bmM('New paid members', x.paid, y.paid, true)
+          +bmM('Share of the answers', pct(x.paid, ansA), pct(y.paid, ansB), true, {pts:true, suf:'%', na:'&middot;'})
+          +(x.paid? '<div class="sn" style="margin-top:8px">Invite link they really joined through: '+viaLine(x.via)+'</div>' : ''), 'checkout'); });
+      const inv={}; A.said.forEach(x=>Object.keys(x.via).forEach(k=>{ (inv[k]=inv[k]||{n:0, by:{}}).n+=x.via[k]; inv[k].by[x.l]=(inv[k].by[x.l]||0)+x.via[k]; }));
+      const invRows=Object.keys(inv).sort((x,y)=>inv[y].n-inv[x].n).map(k=>'<div class="bm-m" style="grid-template-columns:minmax(120px,200px) auto 1fr"><span class="bm-ml">'+esc(chL(k))+'</span><b class="num">'+inv[k].n+'</b><span class="bm-mp" style="white-space:normal;text-align:left">'
+        +Object.keys(inv[k].by).sort((x,y)=>inv[k].by[y]-inv[k].by[x]).map(l=>esc(l===NA? 'no answer' : l)+' '+inv[k].by[l]).join(' &middot; ')+'</span></div>').join('');
+      return tog+sec(kp2, cards2, [
+        bmCard('Each invite link, by what they said <small>new paid members, '+esc(A.P.label)+'</small>', invRows||'<div class="sn">no paid joins in this period</div>'),
+        bmCard('Did not answer', bmM('Paying members now', sA(NA).live, null, null, {single:true})+bmM('New paid members', sA(NA).paid, sB(NA).paid, null)
+          +'<div class="sn" style="margin-top:8px">The question is asked at checkout, so only paying members have an answer, and members who joined before it was added were never asked. Free Discord joins cannot be split this way.</div>')]);
+    }
     const kp=[bmKpi('Discord joins', A.free.joins, B.free.joins, true), bmKpi('New paid members', A.joins, B.joins, true), bmKpi('First time members', A.firstTime, B.firstTime, true),
       bmKpi('Old members who came back', A.back, B.back, true, {key:'ch:back'}), bmKpi('Paid per 100 Discord joins', A.free.joins? r1(A.joins/A.free.joins*100) : null, B.free.joins? r1(B.joins/B.free.joins*100) : null, true, {pts:true})];
     const links=A.channels.filter(c=>c.k!=='back'), live=c=>c.joins!=null && ((c.joins||0)+(c.paid||0)+(c.live||0)>0);
@@ -13709,7 +13742,7 @@ function bmAreaHtml(tab, A, B){
     const lv={}; A.channels.forEach(c=>Object.keys(c.liveNames||{}).forEach(n=>{ const l=bmOwnerLabel(n); lv[l]=(lv[l]||0)+c.liveNames[n]; }));
     const lvKeys=Object.keys(lv).sort((x,y)=>lv[y]-lv[x]), lvTop=lvKeys.slice(0,12), lvRest=lvKeys.slice(12).reduce((a,n)=>a+lv[n],0);
     kp.splice(2, 0, bmKpi('Paying members traced to a link', A.liveLinked, null, null, {single:true, note:'of '+A.liveTotal+' paying now'}));
-    return sec(kp, cards, [
+    return tog+sec(kp, cards, [
       bmCard('Paying members now, link by link <small>'+A.liveLinked+' of '+A.liveTotal+' traced</small>', lvTop.map(n=>bmM(esc(n), lv[n], null, null, {single:true})).join('')
         +(lvRest? bmM('Other members\u2019 links', lvRest, null, null, {single:true}) : '')||'<div class="sn">'+BM_NT+'</div>'),
       bmCard('Discord joins, link by link', owners.length? owners.map(n=>bmM(esc(n), own[n].a, A.joinsTracked && B.joinsTracked? own[n].b : null, true)).join('') : '<div class="sn">'+BM_NT+' for this period</div>'),
@@ -13776,7 +13809,8 @@ function drawModelPage(){
   if(tb){ tb.innerHTML=BM_TABS.map(t=>'<button type="button" data-t="'+t[0]+'"'+(t[0]===bmTab? ' class="on"' : '')+'>'+t[1]+'</button>').join('');
     tb.querySelectorAll('button').forEach(b=> b.onclick=()=>{ bmTab=b.dataset.t; try{ localStorage.setItem('rv_bmtab', bmTab); }catch(e){} drawModelPage(); }); }
   { const ov=document.getElementById('bmOverview'), ar=document.getElementById('bmArea');
-    if(ov) ov.hidden=bmTab!=='flow'; if(ar){ ar.hidden=bmTab==='flow'; ar.innerHTML=bmTab==='flow'? '' : bmAreaHtml(bmTab, Dm, Dp); } }
+    if(ov) ov.hidden=bmTab!=='flow'; if(ar){ ar.hidden=bmTab==='flow'; ar.innerHTML=bmTab==='flow'? '' : bmAreaHtml(bmTab, Dm, Dp);
+      ar.querySelectorAll('[data-acq]').forEach(b=> b.onclick=()=>{ bmAcq=b.dataset.acq; try{ localStorage.setItem('rv_bmacq', bmAcq); }catch(e){} drawModelPage(); }); } }
   const set=(id,h)=>{ const e=document.getElementById(id); if(e) e.innerHTML=h; };
   document.querySelectorAll('#bmPeriod button').forEach(b=>{ b.classList.toggle('on', b.dataset.p===bmPk);
     b.onclick=()=>{ bmPk=b.dataset.p; try{ localStorage.setItem('rv_bmperiod', bmPk); }catch(e){} drawModelPage(); }; });
