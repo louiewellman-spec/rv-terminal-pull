@@ -151,7 +151,16 @@ try{ vm.runInContext('scheduleSync=function(){}; try{ clearTimeout(syncTimer); }
     run('window._rvSlowAt = '+(SLOW? 0 : Date.now())+';');
     out.lane = SLOW? 'slow (6-hourly full pass)' : 'fast';
     log('refreshing from Stripe · '+out.lane+(fake?' (FAKE: '+path.basename(fake)+')':'')); await run('refresh()');
-    out.subs=run('S.subs.length'); out.stripeCalls=stripeCalls; out.mrr=run('Math.round(mrrAt(liveSubsList(), Date.now()))');
+    out.subs=run('S.subs.length'); out.stripeCalls=stripeCalls;
+    /* 30 Nov 2026 diagnostic: cancels made since 29 Nov never reached Supabase. What does this tick hold
+       for one of them (matched by the last 6 characters only), and would the push send it? */
+    try{ out.diag=run(`(function(){ const m=x=>x&&x.id&&x.id.slice(-6)==='aCR2F0'; const f=(S.subs||[]).find(m);
+      const t=Date.UTC(2026,10,29,16); const base=(typeof _sbBase!=='undefined'&&_sbBase&&_sbBase.rv_subs)||null;
+      let b=null, bn=0; if(base) Object.keys(base).forEach(k=>{ try{ const r=JSON.parse(base[k]); if(r.data&&r.data.cancelRequested>t) bn++; if(k.slice(-6)==='aCR2F0') b={cape:r.data.cape, st:r.data.status}; }catch(e){} });
+      const ch=sbChangedRows('rv_subs', sbShape().rv_subs||[]);
+      return {fresh: f? {st:f.status, cape:f.cape, cr:!!f.cancelRequested} : 'missing', base:b, baseRows: base? Object.keys(base).length : null,
+        freshCancelReqSince29:(S.subs||[]).filter(x=>x.cancelRequested>t).length, baseCancelReqSince29:bn,
+        changedSubRows:ch.length, changedHasIt:ch.some(r=>m(r))}; })()`); }catch(e){ out.diag='diag failed: '+e.message; } out.mrr=run('Math.round(mrrAt(liveSubsList(), Date.now()))');
     /* SB_DRY=1: sign in + pull only. A dry run must NEVER upsert an old export over the live rows. */
     if(E.SB_DRY){ log('SB_DRY set — skipping sbPush()'); out.pushed='skipped (dry)'; }
     else { log('pushing to Supabase'); out.pushed=await run('sbPush()'); }
