@@ -2683,7 +2683,7 @@ async function stripeAll(path, params, maxPages, label){
   }
   return out;
 }
-const BUILD = 'v17.19';
+const BUILD = 'v17.20';
 const MEMBER_DETAIL_BIN='6b0df64475de94618d38e68c';   /* v17.17: PII-free one-row-per-member detail for the analysis chats */
 const ROSTER_BIN='6a92d90dda38895dfe1ff992';   /* dedicated roster bin — see record.rosterBin */
 const LEGACY_BINS_UNTIL=Date.UTC(2026,8,9);   /* v15.18: roster/botlinks/profit ride z in the main bundle; old bins stay readable until 9 Sep 2026 */
@@ -14675,6 +14675,8 @@ async function syncBundle(){
        so no other device — and no Supabase push from the bundle — ever received a single send) */
     emailLog:S.emailLog||[], emailSup:S.emailSup||null,
     changes:S.changes||[], botlinksBin:S._blBin||null, rosterBin:ROSTER_BIN,
+    /* v17.20: point the analysis chats at the PII-free one-row-per-member bin (cols/rows, legend in its `fields`) */
+    memberDetailBin:MEMBER_DETAIL_BIN, memberDetailAt:S._mdAt? new Date(S._mdAt).toISOString() : null, memberDetailCount:S._mdCount||null,
     legacyBins:{roster:ROSTER_BIN, botlinks:S._blBin||null, profit:PROFIT_BIN, retiresOn:'2026-09-09', note:'since v15.18 roster, botlinks, profit and winback ride z in THIS bundle (one read); these ids stay readable until retiresOn, then stop being refreshed'},
     emailFlagsBin:EMAILFLAGS_BIN, winback:(function(){ try{ return winbackBuild().rollup; }catch(e){ return {error:String(e&&e.message||e)}; } })(), stats:st, exported:new Date().toISOString() };
 }
