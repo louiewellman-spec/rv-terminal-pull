@@ -1543,7 +1543,7 @@ table.cxt tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--text) 2
       </div>
       <div class="sn" id="caExpHint" style="margin-bottom:10px"></div>
       <div style="overflow-x:auto;max-height:640px;overflow-y:auto"><table id="caTable"><thead><tr>
-        <th>Date</th><th>Discord / name</th><th>Tier</th><th>£/mo</th><th>Reason</th><th>Why they said</th><th>Source</th><th>Email</th>
+        <th title="UK time: the day they asked to cancel, or the card failed. Same count as the Daily page">Date · time</th><th>Discord / name</th><th>Country</th><th>Tier</th><th>£/mo</th><th>Reason</th><th>Why they said</th><th title="from their first payment on this subscription to the end">Time as member</th><th title="paid invoices on this subscription (the store keeps the last 18)">Paid months</th><th>Code</th><th>Source</th><th title="checkout: What are you joining for?">Joining for</th><th>Invited by</th><th title="had paid before this subscription, left and came back">Re-signup</th><th title="the day their paid access stops">Access ends</th><th>Now</th><th>Email</th>
       </tr></thead><tbody id="caBody"></tbody></table></div>
     </div>
     <div class="sec">Cancel flow over time <span class="tag">voluntary vs payment failed · daily + 7d and 14d averages · read the 14d line, the daily bars are noisy</span></div>
@@ -2683,7 +2683,7 @@ async function stripeAll(path, params, maxPages, label){
   }
   return out;
 }
-const BUILD = 'v17.20';
+const BUILD = 'v17.21';
 const MEMBER_DETAIL_BIN='6b0df64475de94618d38e68c';   /* v17.17: PII-free one-row-per-member detail for the analysis chats */
 const ROSTER_BIN='6a92d90dda38895dfe1ff992';   /* dedicated roster bin — see record.rosterBin */
 const LEGACY_BINS_UNTIL=Date.UTC(2026,8,9);   /* v15.18: roster/botlinks/profit ride z in the main bundle; old bins stay readable until 9 Sep 2026 */
@@ -3498,16 +3498,27 @@ function compute(){
   /* customers who currently hold a live subscription (active or past_due) — used to
      drop re-subscribed people out of cancel win-back lists so we don't chase members who already came back */
   const liveCustIds = new Set(); livePD.forEach(s=>{ if(s.cust) liveCustIds.add(s.cust); });
-  const cancelsDetail = subs.filter(x=>x.canceled && x.status==='canceled' && inWin(x.canceled,396) && !(x.trialEnd && x.canceled<=x.trialEnd)).sort((a,b)=>b.canceled-a.canceled).map(x=>({
-    date: dayKey(x.canceled), created:x.canceled, tier: tOf(x), monthly: x.monthly, duser: nameOf(x), bn: !isHandle(x),
-    email: x.cemail||null, handle: isHandle(x)? nameOf(x):null, name: x.cname||null,
-    cust:x.cust||null, sub:x.id, tenD:Math.max(0, Math.round((x.canceled-stripeStartOf(x))/D)),
+  /* v17.21 — Louie, 1 Dec: "why does one show 3 cancels and one shows 5 cancels today". This list used to hold
+     only subscriptions whose paid access had ENDED, dated on the end day, while Daily counts the day a member
+     asks to cancel (or the card fails). Now it is the same events as Daily, Business model and the churn chart
+     (coachCancelsAll): one row per customer per cancel, dated the day they asked, members who still have paid
+     time left included and marked. */
+  const cancelsDetail = coachCancelsAll().filter(e=>inWin(e.t,396) && e.t<=now+1).sort((a,b)=>b.t-a.t).map(e=>{ const x=e.r;
+    const accEnd=Math.max(e.t, Number(actualEndOf(x)||x.cancelAt||x.cpe||0)||0), leaving=accEnd>now && x.status!=='canceled';
+    return {
+    date: dayKey(e.t), created:e.t, tier: tOf(x), monthly: x.monthly, duser: nameOf(x), bn: !isHandle(x),
+    email: x.cemail||null, handle: isHandle(x)? nameOf(x):null, name: x.cname||null, accEnd, leaving,
+    cust:x.cust||null, sub:x.id, tenD:Math.max(0, Math.round((accEnd-stripeStartOf(x))/D)),
     reasonEnum:x.reason||null, cfb:x.cfb||null, ccm:x.ccm||null,
     eoDisc:!!(((x.fo||0)>0)||((x.ro||0)>0)||x.code),
-    nowActive: !!(x.cust && liveCustIds.has(x.cust)),
+    nowActive: !leaving && !!(x.cust && liveCustIds.has(x.cust)),
     src: srcBySub[x.id]||(x.cust&&srcByCust[x.cust])||null,
-    reason: (x.reason==='payment_failed'||x.reason==='payment_disputed') ? 'payment failed' : 'voluntary'
-  }));
+    reason: (x.reason==='payment_failed'||x.reason==='payment_disputed') ? 'payment failed' : 'voluntary',
+    /* v17.21 — Louie, 1 Dec: "more info on this page same as new joins page" */
+    cc: countryOf(x), code: x.code||null, ck: custKey(x), started: stripeStartOf(x), asked: x.cancelRequested||null,
+    why: whyBySub[x.id]||(x.cust&&whyByCust[x.cust])||gateWhy(x.code)||null,
+    paidN: ((S.invHist||{})[x.id]||[]).filter(r=>r&&r[2]==='p'&&r[1]>0.005).length
+  }; });
   const PDINV = S.pdInv||{};
   const pdDetail = livePD.filter(s=>s.status==='past_due').map(x=>{
     const r = PDINV[x.id];
@@ -6832,17 +6843,30 @@ function drawCancelsPage(){
   } else if(rows.length) whyBit=' · none of these gave a reason at cancel';
   if(eh) eh.innerHTML=rows.length+' members · <span class="gtx gtx-green" style="font-weight:700">'+withEmail+' have an email</span> · '+withHandle+' have a discord handle'+(rows.length-withHandle? ' · '+(rows.length-withHandle)+' show billing name only (they skipped the discord field at checkout, email still works for those)':'')+(resubN? ' · <span class="gtx gtx-gold" style="font-weight:700">'+resubN+' re-subscribed</span> ('+(caHideResub?'hidden':'click Hide re-subscribed to drop them')+')':'')+whyBit;
   const body=document.getElementById('caBody'); if(!body) return;
+  const lkC=(lastM&&lastM.lurk&&lastM.lurk.byCust)||{}, spBy={}; try{ bmSpells().forEach(sp=>{ (spBy[sp.k]=spBy[sp.k]||[]).push(sp); }); }catch(e){}
+  const dim='<span style="color:var(--dim)">—</span>', pillV=(t,tt)=>'<span class="pill" style="background:color-mix(in srgb,var(--violet) 14%,transparent);color:var(--violet);font-size:10px"'+(tt? ' title="'+esc(tt)+'"' : '')+'>'+esc(t)+'</span>';
+  const tenure=d=>d==null? dim : d<45? d+' days' : (Math.round(d/30.4*10)/10)+' months';
   body.innerHTML = rows.map(r=>{
+    const dt=ukDateTime(r.created), lk=lkC[r.ck]||null, back=(spBy[r.ck]||[]).some(sp=>sp.e!==Infinity && sp.e<r.started-D);
     const who = r.handle ? esc(r.handle) : '<span style="color:var(--dim)">'+esc(r.name||'unknown')+' <span class="pill" style="background:color-mix(in srgb,var(--muted) 12%,transparent);color:var(--dim);font-size:10px">name</span></span>';
     return '<tr style="cursor:pointer" data-copy="'+esc((r.handle||r.email||r.name||'')).replace(/"/g,'&quot;')+'">'+
-      '<td>'+r.date+'</td><td style="font-weight:600;color:var(--text)">'+who+'</td>'+
+      '<td style="white-space:nowrap">'+(dt.d||r.date)+' <span style="color:var(--dim)">'+(dt.t||'')+'</span></td><td style="font-weight:600;color:var(--text)">'+who+'</td>'+
+      '<td style="white-space:nowrap">'+(r.cc? countryFlag(r.cc)+' '+esc(countryName(r.cc)) : dim)+'</td>'+
       '<td><span class="pill '+(r.tier==='elite'?'mid':'good')+'">'+(r.tier==='elite'?'Elite':'Pro')+'</span></td>'+
       '<td class="num">£'+(Math.round((r.monthly||0)*100)/100).toFixed(2)+'</td>'+
       '<td><span class="pill '+(r.reason==='payment failed'?'cold':'good')+'">'+r.reason+'</span></td>'+
       '<td>'+cancelWhy(r)+'</td>'+
-      '<td>'+(r.src?esc(srcLabel(r.src)):'<span style="color:var(--dim)">—</span>')+'</td>'+
+      '<td class="num" style="white-space:nowrap">'+tenure(r.tenD)+'</td>'+
+      '<td class="num">'+(r.paidN!=null? r.paidN : dim)+'</td>'+
+      '<td style="white-space:nowrap">'+(r.code? esc(r.code) : dim)+'</td>'+
+      '<td style="white-space:nowrap">'+(r.src?esc(srcLabel(r.src)):dim)+'</td>'+
+      '<td style="white-space:nowrap">'+(r.why? esc(WHY_SHORT[whyLabel(r.why)]||whyLabel(r.why)) : dim)+'</td>'+
+      '<td style="white-space:nowrap">'+(lk&&lk.inv? pillV(bmOwnerLabel(lk.inv), 'joined the Discord '+dayKey(lk.joinT)) : dim)+'</td>'+
+      '<td>'+(back? '<span class="pill mid" style="font-size:10px">yes</span>' : dim)+'</td>'+
+      '<td style="white-space:nowrap">'+(r.accEnd? dayKey(r.accEnd) : dim)+'</td>'+
+      '<td>'+(r.leaving? '<span class="pill mid" style="font-size:10px" title="asked to cancel, paid time left">leaving</span>' : r.nowActive? '<span class="pill good" style="font-size:10px" title="paying again on another subscription">back</span>' : '<span style="color:var(--dim)">gone</span>')+'</td>'+
       '<td class="sn" style="font-size:12px">'+(r.email?esc(r.email):'—')+'</td></tr>';
-  }).join('') || '<tr><td colspan="8" class="empty">no cancels in this range</td></tr>';
+  }).join('') || '<tr><td colspan="17" class="empty">no cancels in this range</td></tr>';
   body.querySelectorAll('[data-copy]').forEach(tr=> tr.onclick=()=>{ const v=tr.getAttribute('data-copy'); if(v) navigator.clipboard.writeText(v).then(()=>status('Copied: '+v,'ok')); });
   try{ drawCancelFlow(); }catch(e){}
 }
@@ -6931,7 +6955,7 @@ function caExport(kind){
   let lines, fname, note;
   if(kind==='email'){ const e=rows.map(r=>r.email).filter(Boolean); lines=e.join('\n'); fname='cancels_emails'; note=e.length+' emails'; }
   else if(kind==='discord'){ const h=rows.map(r=>r.handle).filter(Boolean); lines=h.join('\n'); fname='cancels_discord'; note=h.length+' discord handles ('+(rows.length-h.length)+' had none)'; }
-  else { const cxm=cxBySub(); lines='date,discord_or_name,tier,monthly_gbp,reason,member_reason,what_got_in_the_way,what_would_have_kept_them,would_come_back,they_said,stripe_reason,stripe_comment,source,email\n'+rows.map(r=>{ const c=cxm[r.sub]||{}; return [r.date,(r.handle||r.name||''),r.tier,(r.monthly||0),r.reason,(c.reason||''),(c.way||''),(c.kept||''),(c.back||''),(c.said||''),(r.cfb? (CANCEL_FB[r.cfb]||r.cfb):''),(r.ccm||''),(r.src||''),(r.email||'')]; }).map(a=>a.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'); fname='cancels_full'; note=rows.length+' rows'; }
+  else { const cxm=cxBySub(); const lkC=(lastM&&lastM.lurk&&lastM.lurk.byCust)||{}; lines='date,time_uk,discord_or_name,country,tier,monthly_gbp,reason,member_reason,what_got_in_the_way,what_would_have_kept_them,would_come_back,they_said,stripe_reason,stripe_comment,days_as_member,paid_months,code,source,joining_for,invited_by,access_ends,now,email\n'+rows.map(r=>{ const c=cxm[r.sub]||{}, lk=lkC[r.ck]||null; return [r.date,(ukDateTime(r.created).t||''),(r.handle||r.name||''),(r.cc?countryName(r.cc):''),r.tier,(r.monthly||0),r.reason,(c.reason||''),(c.way||''),(c.kept||''),(c.back||''),(c.said||''),(r.cfb? (CANCEL_FB[r.cfb]||r.cfb):''),(r.ccm||''),(r.tenD!=null?r.tenD:''),(r.paidN!=null?r.paidN:''),(r.code||''),(r.src||''),(r.why? whyLabel(r.why):''),(lk&&lk.inv? bmOwnerLabel(lk.inv):''),(r.accEnd? dayKey(r.accEnd):''),(r.leaving?'leaving':r.nowActive?'back':'gone'),(r.email||'')]; }).map(a=>a.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'); fname='cancels_full'; note=rows.length+' rows'; }
   if(!lines){ status('Nothing to export for this filter.','err'); return; }
   const ext=kind==='csv'?'csv':'txt';
   const blob=new Blob([lines],{type:'text/'+(kind==='csv'?'csv':'plain')});
