@@ -2683,7 +2683,7 @@ async function stripeAll(path, params, maxPages, label){
   }
   return out;
 }
-const BUILD = 'v17.21';
+const BUILD = 'v17.22';
 const MEMBER_DETAIL_BIN='6b0df64475de94618d38e68c';   /* v17.17: PII-free one-row-per-member detail for the analysis chats */
 const ROSTER_BIN='6a92d90dda38895dfe1ff992';   /* dedicated roster bin — see record.rosterBin */
 const LEGACY_BINS_UNTIL=Date.UTC(2026,8,9);   /* v15.18: roster/botlinks/profit ride z in the main bundle; old bins stay readable until 9 Sep 2026 */
@@ -6161,10 +6161,13 @@ function setPulseExtras(m){
     set('fRiskD', fmtGBP(m.pdMRR||0)+' past due · '+fmtGBP(m.capeMRR||0)+' pending cancel · click to save them');
   }catch(e){}
 }
-let caRange={t0:Date.now()-30*86400000,t1:Date.now(),label:'last 30d'}, caF='all', caHideResub=false;
+let caRange={t0:Date.now()-30*86400000,t1:Date.now(),label:'last 30d',live:true}, caF='all', caHideResub=false;
+/* v17.22: a range that ended "now" when it was picked keeps ending now. A tab left open since 1 Dec showed
+   nothing after 1 Dec because "last 30 days" was frozen at the moment it was clicked. */
+function caT1(){ return caRange.live? Math.max(caRange.t1, Date.now()) : caRange.t1; }
 function caRows(){
   const all=(lastM&&lastM.cancelsDetail)||[];
-  return all.filter(r=> r.created>=caRange.t0 && r.created<=caRange.t1 && (caF==='all'||r.reason===caF) && (!caHideResub || !r.nowActive));
+  const t1=caT1(); return all.filter(r=> r.created>=caRange.t0 && r.created<=t1 && (caF==='all'||r.reason===caF) && (!caHideResub || !r.nowActive));
 }
 let cfTfD=90;
 document.querySelectorAll('#cfTf button').forEach(b=> b.onclick=()=>{ cfTfD=Number(b.dataset.d);
@@ -6816,7 +6819,7 @@ function drawCancelsPage(){
     }
   }
   const withEmail=rows.filter(r=>r.email).length, withHandle=rows.filter(r=>r.handle).length;
-  const baseRows=(lastM.cancelsDetail||[]).filter(r=> r.created>=caRange.t0 && r.created<=caRange.t1 && (caF==='all'||r.reason===caF));
+  const baseRows=(lastM.cancelsDetail||[]).filter(r=> r.created>=caRange.t0 && r.created<=caT1() && (caF==='all'||r.reason===caF));
   const resubN=baseRows.filter(r=>r.nowActive).length;
   /* come back rate + what another 5 points is worth */
   const cbPct=baseRows.length? Math.round(resubN/baseRows.length*100) : null;
@@ -6897,15 +6900,17 @@ function cxSummary(rows){
 let cxShowAll=false;
 function drawCancelReasons(){
   const el=document.getElementById('cxBody'); if(!el) return;
-  const all=(S.botLinks&&S.botLinks.cx)||[];
+  const all=((S.botLinks&&S.botLinks.cx)||[]).concat((S.botLinks&&S.botLinks.cxForm)||[]);
   if(!all.length){ el.innerHTML='<div class="empty">No cancellation posts from #payment-logs yet. They arrive with the hourly Discord sync.</div>'; return; }
-  const rows=cxRowsIn(caRange.t0, caRange.t1), W=cxSummary(rows);
+  const rows=cxRowsIn(caRange.t0, caT1()), W=cxSummary(rows);
+  const forms=((S.botLinks&&S.botLinks.cxForm)||[]).filter(c=>c.t>=caRange.t0 && c.t<=caT1());
   const tag=document.getElementById('cxTag'); if(tag) tag.textContent='from #payment-logs · '+caRange.label;
-  if(!rows.length){ el.innerHTML='<div class="empty">No member-requested cancels in '+esc(caRange.label)+'.</div>'; return; }
+  if(!rows.length && !forms.length){ el.innerHTML='<div class="empty">No member-requested cancels in '+esc(caRange.label)+'.</div>'; return; }
   const subN={}; (S.subs||[]).forEach(x=>{ if(x&&x.id) subN[x.id]=x.duser||x.cname||(x.cemail? String(x.cemail).split('@')[0] : ''); });
   const max=Math.max(...W.reasons.map(r=>r.n));
   const head='<div class="sn" style="margin:0 0 10px">'+W.total+' members asked to cancel in '+esc(caRange.label)+' · <b style="color:var(--text)">'+W.withReason+' picked a reason</b>'
-    +(W.cmd? ' · '+W.cmd+' through /cancel ('+W.answered+' answered the follow-up questions)' : '')+'</div>';
+    +(W.cmd? ' · '+W.cmd+' through /cancel ('+W.answered+' answered the follow-up questions)' : '')
+    +(forms.length? ' · <b style="color:var(--text)">'+forms.length+' more filled the cancel form with no matching Stripe cancel</b> (in the list below, marked "form only")' : '')+'</div>';
   const table='<div style="overflow-x:auto"><table><thead><tr><th>Reason</th><th style="text-align:left;width:30%"></th><th>Cancels</th><th>Share</th><th title="the plan price they were on">£/mo lost</th><th title="median time as a member when they cancelled">Time as member</th><th title="cancelled within 31 days of joining">First month</th></tr></thead><tbody>'
     +W.reasons.map(r=>'<tr><td style="font-weight:600'+(r.l==='No reason given'?';color:var(--dim)':'')+'">'+esc(r.l)+'</td><td style="text-align:left"><span style="display:block;height:8px;border-radius:99px;background:var(--cold-soft);overflow:hidden"><i style="display:block;height:100%;width:'+Math.max(3,Math.round(r.n/max*100))+'%;border-radius:99px;background:'+(r.l==='No reason given'?'var(--dim)':/expensive/i.test(r.l)?'var(--gold)':/not using|break|time/i.test(r.l)?'var(--accent)':'var(--violet)')+'"></i></span></td>'
       +'<td class="num"><b>'+r.n+'</b></td><td class="num">'+Math.round(r.n/W.total*100)+'%</td><td class="num">£'+Math.round(r.gbp).toLocaleString('en-GB')+'</td><td class="num">'+(r.med!=null? r.med+'d' : '—')+'</td><td class="num">'+(r.first||'<span style="color:var(--dim)">0</span>')+'</td></tr>').join('')
@@ -6915,7 +6920,7 @@ function drawCancelReasons(){
     +backKeys.map(k=>'<span class="pill '+(/^yes/i.test(k)?'good':/not|no\b/i.test(k)?'bad':'mid')+'">'+esc(k)+' · '+W.back[k]+'</span>').join('')+'</div></div>' : '';
   /* v16.98 — Louie: "hard to read tho". One row per member, the same columns every time, full-strength text.
      v17.00 — "its not showing all the cancel reasons": every cancel gets a row, not only the ones with words. */
-  const allWords=rows.slice().sort((a,b)=>b.t-a.t);
+  const allWords=rows.concat(forms).sort((a,b)=>b.t-a.t);
   const words=cxShowAll? allWords : allWords.slice(0,12);
   const rc=r=> /expensive/i.test(r)?'mid' : /not using|break|time/i.test(r)?'cold' : r? 'good' : '';
   const bc=k=> !k? '' : /^yes/i.test(k)?'good' : /not|^no\b/i.test(k)?'bad' : 'mid';
@@ -6925,7 +6930,7 @@ function drawCancelReasons(){
     +(allWords.length>12? '<button type="button" class="tfbtn" id="cxMore">'+(cxShowAll? 'Show latest 12' : 'Show all '+allWords.length)+'</button>' : '')+'</div>'
     +'<div style="overflow-x:auto"><table class="cxt"><thead><tr><th>Member</th><th>Reason</th><th>What got in the way</th><th>What would have kept them</th><th>Come back?</th><th>What they said</th></tr></thead><tbody>'
     +words.map(c=>'<tr>'
-      +'<td><div class="cxn">'+esc(subN[c.sub]||'Member')+'</div><div class="cxm">'+(c.tier==='elite'?'Elite':'Pro')+' · £'+Math.round(c.amt)+' · '+(c.days!=null? c.days+'d in' : '')+'</div>'
+      +'<td><div class="cxn">'+esc(subN[c.sub]||c.dname||'Member')+(c.formOnly? ' <span class="pill mid" style="font-size:10px" title="filled the cancel form in #cancel-reasons, but no Stripe cancel matched it">form only</span>' : '')+'</div><div class="cxm">'+(c.tier==='elite'?'Elite':'Pro')+' · £'+Math.round(c.amt)+' · '+(c.days!=null? c.days+'d in' : '')+'</div>'
         +'<div class="cxm">'+new Date(c.t).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'Europe/London'})+(c.cmd? ' · /cancel'+(c.by? ' by '+esc(c.by) : '') : '')+'</div></td>'
       +'<td>'+(c.reason? '<span class="pill '+rc(c.reason)+'">'+esc(cxReason(c.reason))+'</span>' : '<span style="color:var(--dim)">No reason given</span>')+'</td>'
       +'<td>'+cell(c.way)+'</td><td>'+cell(c.kept)+'</td>'
@@ -6984,7 +6989,7 @@ document.getElementById('njExpDiscord').onclick=()=>njExport('discord');
 document.getElementById('njExpDiscordid').onclick=()=>njExport('discordid');
 document.getElementById('njExpCsv').onclick=()=>njExport('csv');
 document.querySelectorAll('#caFilter button').forEach(b=> b.onclick=()=>{ caF=b.dataset.f; document.querySelectorAll('#caFilter button').forEach(x=>x.classList.toggle('on',x===b)); drawCancelsPage(); });
-rangeCtl('caRangeBar',(t0,t1,l)=>{ caRange={t0,t1,label:l}; drawCancelsPage(); },'30d');
+rangeCtl('caRangeBar',(t0,t1,l)=>{ caRange={t0,t1,label:l,live:Math.abs(t1-Date.now())<5*60000}; drawCancelsPage(); },'30d');
 
 /* ---------- trials page ---------- */
 const payFail = r => r.reason==='payment_failed'||r.reason==='payment_disputed';
@@ -16170,7 +16175,16 @@ function blNormalize(rec){
     ? {t:a[0]*60000, sub:String(a[1]||''), cust:String(a[2]||''), reason:(a[3]>=0 && cxr[a[3]])||'', said:a[4]||'', way:a[5]||'', kept:a[6]||'', back:a[7]||'',
        more:a[8]||'', cmd:a[9]===1, days:(a[10]>=0? a[10] : null), amt:(a[11]||0)/100, tier:a[12]==='e'? 'elite':'pro', ends:a[13]? a[13]*60000 : null, note:a[14]||'', by:a[15]||''}
     : a).filter(x=>x && x.sub) : [];
-  return {v:rec.v||2, updated:rec.updated||'', links, days, hist, invDays:rec.invDays||null, invRoles:rec.invRoles||null, staff, success, cx, cxDays:rec.cxDays||null};
+  /* v17.22 — Louie, 4 Dec: "i can see so many more reasons sent in here" (#cancel-reasons). The sync also ships
+     the cancel forms that have no matching Stripe cancel (cxForm). They were dropped here, so they never showed.
+     Kept apart (formOnly) so cancel counts stay Stripe cancels; named from the Discord id when the bot knows it. */
+  const fr=Array.isArray(rec.cxFormR)? rec.cxFormR : [], fdid=Array.isArray(rec.cxFormDid)? rec.cxFormDid : [];
+  const nameById={}; links.forEach(l=>{ if(Array.isArray(l) && l[1] && l[2]) nameById[String(l[1])]=l[2]; });
+  const cxForm=Array.isArray(rec.cxForm)? rec.cxForm.map((a,i)=> Array.isArray(a)
+    ? {t:a[0]*60000, sub:'', cust:'', reason:(a[3]>=0 && fr[a[3]])||'', said:a[4]||'', way:a[5]||'', kept:a[6]||'', back:a[7]||'', more:a[8]||'', cmd:a[9]===1,
+       days:(a[10]>=0? a[10] : null), amt:(a[11]||0)/100, tier:a[12]==='e'? 'elite':'pro', note:a[14]||'', by:a[15]||'', did:String(fdid[i]||''), dname:nameById[String(fdid[i]||'')]||'', formOnly:true}
+    : a).filter(Boolean) : [];
+  return {v:rec.v||2, updated:rec.updated||'', links, days, hist, invDays:rec.invDays||null, invRoles:rec.invRoles||null, staff, success, cx, cxForm, cxDays:rec.cxDays||null};
 }
 /* Union of two cash stores. Buckets: incoming wins per key (it is the fresher sweep); keys the
    incoming side lacks are kept. Metadata: the newer all-time pull (`updated`) keeps its `n`;
