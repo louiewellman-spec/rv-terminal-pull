@@ -2683,7 +2683,7 @@ async function stripeAll(path, params, maxPages, label){
   }
   return out;
 }
-const BUILD = 'v17.22';
+const BUILD = 'v17.23';
 const MEMBER_DETAIL_BIN='6b0df64475de94618d38e68c';   /* v17.17: PII-free one-row-per-member detail for the analysis chats */
 const ROSTER_BIN='6a92d90dda38895dfe1ff992';   /* dedicated roster bin — see record.rosterBin */
 const LEGACY_BINS_UNTIL=Date.UTC(2026,8,9);   /* v15.18: roster/botlinks/profit ride z in the main bundle; old bins stay readable until 9 Sep 2026 */
@@ -5540,7 +5540,7 @@ document.getElementById('confirmBtn').onclick=()=>{
   renderAll();
 };
 
-let joinsRange={t0:Date.parse(dayKey(Date.now()-30*D)),t1:Date.now(),label:'last 30d'};
+let joinsRange=liveRange(Date.parse(dayKey(Date.now()-30*D)),Date.now(),'last 30d');
 let joinsRowsCur=[];
 let njF='all', njActiveOnly=false;
 /* v15.44: discord join → first payment. Under an hour is the hot-lead signal the Lurk gap
@@ -5782,6 +5782,11 @@ function analystDigest(){
 }
 /* ---------- stripe-style range picker ---------- */
 function mondayOf(t){ const d=new Date(t); const dow=(d.getUTCDay()+6)%7; return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()-dow); }
+/* v17.23 — Louie, 7 Dec: "theres been load of joins and its still not live update, i have to refresh the web page".
+   Every range ("last 30d", "month to date"...) stopped at the moment it was clicked, so a tab left open for days
+   filtered out everything newer. A range that ended "now" when picked keeps ending now; custom dates stay fixed. */
+function liveRange(t0,t1,label){ const live=Math.abs(t1-Date.now())<5*60000;
+  return {t0, label, live, _t1:t1, get t1(){ return this.live? Math.max(this._t1, Date.now()) : this._t1; }, set t1(v){ this._t1=v; }}; }
 function rangeCtl(elId, cb, defKey){
   const el=document.getElementById(elId); if(!el) return;
   const PR=[['7d',7],['30d',30],['3m',91],['6m',182],['12m',365],['mtd','mtd'],['qtd','qtd'],['ytd','ytd'],['all','all']];
@@ -11595,7 +11600,7 @@ function buildAlerts(m){
   el.querySelectorAll('[data-al]').forEach(d=> d.onclick=()=>A[Number(d.dataset.al)].go());
 }
 /* ---------- attribution (range-driven) ---------- */
-let attrRange={t0:0,t1:Date.now(),label:'all time'};
+let attrRange=liveRange(0,Date.now(),'all time');
 let invJTfD=30, invPTfD=30;
 document.querySelectorAll('#invJTf button').forEach(b=> b.onclick=()=>{ invJTfD=Number(b.dataset.d);
   document.querySelectorAll('#invJTf button').forEach(x=>x.classList.toggle('on',x===b)); drawAttribution(); });
@@ -12071,7 +12076,7 @@ function drawMRRChart(){
 document.querySelectorAll('#mrrTf button').forEach(b=> b.onclick=()=>{ mrrTfDays=Number(b.dataset.tf); drawMRRChart(); });
 
 /* ---------- tenure chart (period filter) ---------- */
-let tenRange={t0:0,t1:Date.now(),label:'all time'};
+let tenRange=liveRange(0,Date.now(),'all time');
 let tzMode='risk';
 function drawTenureChart(){
   const cv=document.getElementById('chTenure'); if(!cv) return;
@@ -16303,9 +16308,9 @@ document.getElementById('syncPullBtn').onclick=async()=>{
   if(pulled) await pushSync();
 };
 
-rangeCtl('joinsRangeBar',(t0,t1,l)=>{ joinsRange={t0,t1,label:l}; drawJoinsPage(); },'30d');
-rangeCtl('attrRangeBar',(t0,t1,l)=>{ attrRange={t0,t1,label:l}; drawAttribution(); },'all');
-rangeCtl('tenRangeBar',(t0,t1,l)=>{ tenRange={t0,t1,label:l}; drawTenureChart(); },'all');
+rangeCtl('joinsRangeBar',(t0,t1,l)=>{ joinsRange=liveRange(t0,t1,l); drawJoinsPage(); },'30d');
+rangeCtl('attrRangeBar',(t0,t1,l)=>{ attrRange=liveRange(t0,t1,l); drawAttribution(); },'all');
+rangeCtl('tenRangeBar',(t0,t1,l)=>{ tenRange=liveRange(t0,t1,l); drawTenureChart(); },'all');
 loadSettingsUI(); renderAll();
 try{ drawTrialsPage(); }catch(e){ reportNonFatal('Trials startup',e); }
 /* Planner + announcements system fully removed on request */
