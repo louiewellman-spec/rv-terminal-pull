@@ -2366,7 +2366,24 @@ let S = {
   botLinks: jget('rv_botlinks', null),
 };
 if(!S.settings.goals) S.settings.goals = {mrr:20000, subs:700};
-if(!S.settings.trialPeriods) S.settings.trialPeriods = [{id:Date.now(), label:'3-day trial', days:3, start:'', end:''}];
+/* v17.24 — Louie, 16 Dec: "terminal too slow to load". This line used to SEED a blank "3-day trial" period with
+   id:Date.now() whenever a device had none. The runner is a fresh process every 5 minutes, so every tick made a new
+   one with a new id, and the settings merge (union by id, never delete) kept them all: 11,133 blank periods by
+   16 Dec, 784 KB of settings downloaded on every pull, and a hidden Trials page of 735,000 elements built on every
+   load. No seed any more (the editor already says "No periods yet"), and blank seeds are dropped wherever settings
+   are loaded, merged or pushed. A period someone actually filled in (a date, or a changed label/length) is kept. */
+function trialPrune(list){
+  if(!Array.isArray(list)) return [];
+  const seen=new Set(), out=[];
+  list.forEach(p=>{ if(!p || typeof p!=='object') return;
+    if(!p.start && !p.end && (p.label==='3-day trial' || !p.label) && (p.days===3 || p.days==null)) return;
+    const k=(p.label||'')+'|'+(p.days==null? '' : p.days)+'|'+(p.start||'')+'|'+(p.end||''); if(seen.has(k)) return; seen.add(k); out.push(p); });
+  return out;
+}
+{ const _tp0=Array.isArray(S.settings.trialPeriods)? S.settings.trialPeriods.length : -1;
+  S.settings.trialPeriods=trialPrune(S.settings.trialPeriods);
+  /* saved straight to this browser; the next pull or edit carries it to the cloud (the sync code is not set up yet here) */
+  if(_tp0>0 && S.settings.trialPeriods.length!==_tp0){ try{ store.set('rv_settings', JSON.stringify(S.settings)); }catch(e){} } }
 /* VAT began on 1 June 2026. Stripe customer prices are treated as VAT-inclusive,
    so the standard-rate VAT fraction is 20/120 (one sixth), never 20% of gross cash. */
 S.settings.vat = Object.assign({start:'2026-06-01', rate:20, inputVat:0, paid:0}, S.settings.vat||{});
@@ -2683,7 +2700,7 @@ async function stripeAll(path, params, maxPages, label){
   }
   return out;
 }
-const BUILD = 'v17.23';
+const BUILD = 'v17.24';
 const MEMBER_DETAIL_BIN='6b0df64475de94618d38e68c';   /* v17.17: PII-free one-row-per-member detail for the analysis chats */
 const ROSTER_BIN='6a92d90dda38895dfe1ff992';   /* dedicated roster bin — see record.rosterBin */
 const LEGACY_BINS_UNTIL=Date.UTC(2026,8,9);   /* v15.18: roster/botlinks/profit ride z in the main bundle; old bins stay readable until 9 Sep 2026 */
@@ -7071,7 +7088,7 @@ function renderTrialEditor(){
   const tb=document.getElementById('tpBody'); if(!tb) return;
   const ps=S.settings.trialPeriods||[];
   tb.innerHTML = ps.map((p,i)=>(
-    '<tr data-i="'+i+'">'+
+    '<tr data-i="'+i+'" data-id="'+esc(String(p.id!=null? p.id : ''))+'">'+
     '<td><input data-k="label" aria-label="Trial period label" value="'+esc(p.label||'')+'" style="width:130px"></td>'+
     '<td><input data-k="days" aria-label="Trial length in days" type="number" min="1" value="'+(p.days!=null?p.days:'')+'" style="width:70px"></td>'+
     '<td><input data-k="start" aria-label="Trial period start" type="date" value="'+esc(p.start||'')+'"></td>'+
@@ -7084,7 +7101,7 @@ function saveTrialPeriods(){
   const tb=document.getElementById('tpBody'); if(!tb) return;
   const ps=[];
   tb.querySelectorAll('tr[data-i]').forEach(tr=>{ const g=k=>{ const el=tr.querySelector('[data-k="'+k+'"]'); return el? el.value.trim():''; };
-    ps.push({id:Date.now()+Math.random(), label:g('label')||'untitled', days:Number(g('days'))||null, start:g('start'), end:g('end')}); });
+    ps.push({id:(tr.dataset.id && isFinite(Number(tr.dataset.id)))? Number(tr.dataset.id) : Date.now()+Math.random(), label:g('label')||'untitled', days:Number(g('days'))||null, start:g('start'), end:g('end')}); });
   S.settings.trialPeriods=ps; jset('rv_settings',S.settings);
   const st=document.getElementById('tpStatus'); if(st){ st.textContent='Saved.'; st.className='statusline ok'; setTimeout(()=>{ if(st.textContent==='Saved.') st.textContent=''; },2500); }
   renderTrialEditor(); drawTrialsResults();
@@ -15588,6 +15605,7 @@ function sbShape(){
     if(v==null || typeof v==='function') return; kv.push({k, v}); });
   /* v15.78: business settings ride along so every login sees the same goals/thresholds; secrets never do */
   try{ const sh={}; ['goals','goalsEdited','trialPeriods','vat','thresh','manualMembers','invite','costs','ownCodes','fcOffers','fcClaim'].forEach(f=>{ if(S.settings[f]!==undefined) sh[f]=S.settings[f]; });
+    if(sh.trialPeriods) sh.trialPeriods=trialPrune(sh.trialPeriods);              /* v17.24: and never go up to it */
     kv.push({k:'settings_shared', v:sh}); }catch(e){}
   return {
     rv_subs:(S.subs||[]).filter(x=>x&&x.id).map(x=>({id:x.id, cust:x.cust||null, cemail:x.cemail||null,
@@ -15832,6 +15850,7 @@ async function sbPull(opts){
       /* v16.15: settings holds the VAT payment log, monthly costs and goals — a person's work.
          Merge it the same way as everything else instead of letting the cloud overwrite it. */
       const m=kvApply('rv_settings', S.settings, Object.assign({}, S.settings, r.v));
+      if(m && typeof m==='object') m.trialPeriods=trialPrune(m.trialPeriods);     /* v17.24: blank seeds never come back from the cloud */
       if(JSON.stringify(m)!==JSON.stringify(r.v)) _kvMerged.push(r.k);
       S.settings=m; jset('rv_settings', S.settings); return; }
     if(SB_KV_SKIP.has(r.k) || r.v==null || r.k[0]==='_') return;
