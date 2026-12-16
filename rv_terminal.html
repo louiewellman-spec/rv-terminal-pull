@@ -2700,7 +2700,7 @@ async function stripeAll(path, params, maxPages, label){
   }
   return out;
 }
-const BUILD = 'v17.24';
+const BUILD = 'v17.25';
 const MEMBER_DETAIL_BIN='6b0df64475de94618d38e68c';   /* v17.17: PII-free one-row-per-member detail for the analysis chats */
 const ROSTER_BIN='6a92d90dda38895dfe1ff992';   /* dedicated roster bin — see record.rosterBin */
 const LEGACY_BINS_UNTIL=Date.UTC(2026,8,9);   /* v15.18: roster/botlinks/profit ride z in the main bundle; old bins stay readable until 9 Sep 2026 */
@@ -11790,11 +11790,14 @@ function drawAttribution(){
     const ownMap=codeOwnerMap(), nameByCust={};
     (S.subs||[]).forEach(x=>{ const k=custKey(x); if(!nameByCust[k]) nameByCust[k]=x.duser||x.cname||x.cemail||null; });
     ah.innerHTML='<tr><th>Code</th><th>Type <span class="sn">(set once — drives referral credit)</span></th><th>Owner</th><th>Joins · '+rl+'</th>'+(attrRange.t0? '<th>All time</th>':'<th></th>')+'<th>Still active</th><th>MRR now</th></tr>';
+    /* v17.24: creditView() walks every invoice (about 40 ms) and was called once PER ROW here, 151 times: 6 of
+       the 8 seconds this page took to open. Once per draw is enough. */
+    let _refTagged={}; try{ _refTagged=(creditView().referral||{}).codesTagged||{}; }catch(e){ _refTagged={}; }
     ab.innerHTML=affKeys.map(k=>{const a=affAgg[k]; const t=codeTypeOf(k), auto=!codeTypeIsSet(k);
       const ownK=ownMap[CODE_NORM(k)], own=ownK? (nameByCust[ownK]||'member') : null;
       return '<tr><td style="color:var(--text);font-weight:600">'+esc(k)+'</td>'
         +'<td><select class="ctsel" data-code="'+esc(k).replace(/"/g,'&quot;')+'" style="width:auto;min-width:110px;padding:4px 6px'+(auto?';opacity:.75':'')+'">'+CT_OPTS(t,auto)+'</select></td>'
-        +'<td class="sn">'+(own? esc(String(own).slice(0,22)) : (function(){ try{ const rk=(creditView().referral||{}).codesTagged||{}; const k2=rk[CODE_NORM(k)];
+        +'<td class="sn">'+(own? esc(String(own).slice(0,22)) : (function(){ try{ const rk=_refTagged; const k2=rk[CODE_NORM(k)];
             return k2? esc(String(nameByCust[k2]||'member').slice(0,22))+' <span class="sn">(matched)</span>' : '—'; }catch(e){ return '—'; } })())+'</td>'
         +'<td class="num">'+a.rng+'</td><td class="num">'+a.all+'</td><td class="num">'+a.act+'</td><td class="num">£'+Math.round(a.mrr).toLocaleString()+'</td></tr>';}).join('');
     ab.querySelectorAll('select.ctsel').forEach(sel=>{ sel.onchange=()=>{
