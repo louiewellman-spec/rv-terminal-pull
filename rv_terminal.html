@@ -2700,7 +2700,7 @@ async function stripeAll(path, params, maxPages, label){
   }
   return out;
 }
-const BUILD = 'v17.26';
+const BUILD = 'v17.27';
 const MEMBER_DETAIL_BIN='6b0df64475de94618d38e68c';   /* v17.17: PII-free one-row-per-member detail for the analysis chats */
 const ROSTER_BIN='6a92d90dda38895dfe1ff992';   /* dedicated roster bin — see record.rosterBin */
 const LEGACY_BINS_UNTIL=Date.UTC(2026,8,9);   /* v15.18: roster/botlinks/profit ride z in the main bundle; old bins stay readable until 9 Sep 2026 */
@@ -14618,7 +14618,7 @@ async function syncBundle(){
     let profit=null; try{ profit=await fetchProfitBin(); if(profit){ profit=Object.assign({}, profit); delete profit._at; } }catch(e){}
     let winback=null; try{ await fetchEmailFlags(false); try{ emailDeskImport((S.emailFlags&&S.emailFlags.deskSent)||[]); }catch(e2){ reportNonFatal('Email desk import', e2); } winback=winbackBuild(); }catch(e){}
     z=await zPack({v:4, mrrEvents:S.mrrEvents||[], snapshots:S.snapshots||[], djoins:mergeDjoinLedgers(S.djoins||{},botDjoins), recoveryLog:recLog, churnLog, rejoinsRecent,
-      roster, members, botlinks:S.botLinks||null, profit, winback, emailLog:S.emailLog||[]});
+      roster, members, botlinks:S.botLinks||null, profit, winback, emailLog:emailLogRows()});
   }catch(e){}
   /* credits: what the free months / discounted saves cost — PII-free monthly rollup */
   let credits=null;
@@ -14729,7 +14729,7 @@ async function syncBundle(){
        so no other device — and no Supabase push from the bundle — ever received a single send)
        v17.26: the log rides z. Plain it was 372 KB, and on 28 Dec 2026 jsonbin began refusing the bundle
        (HTTP 413, last accepted 958 KB). It is only sent plain if z itself failed, so it is never missing. */
-    ...(z? {} : {emailLog:S.emailLog||[]}), emailSup:S.emailSup||null,
+    ...(z? {} : {emailLog:emailLogRows()}), emailSup:S.emailSup||null,
     changes:S.changes||[], botlinksBin:S._blBin||null, rosterBin:ROSTER_BIN,
     /* v17.20: point the analysis chats at the PII-free one-row-per-member bin (cols/rows, legend in its `fields`) */
     memberDetailBin:MEMBER_DETAIL_BIN, memberDetailAt:S._mdAt? new Date(S._mdAt).toISOString() : null, memberDetailCount:S._mdCount||null,
@@ -14867,10 +14867,15 @@ const EMAIL_SEQ={
     afterCancelDays:90, window:75,
     blurb:'Three months after they cancelled. Failed-card leavers and the cliff group get a plain link here: £1 is one-per-customer and is never repeated at month three.'}
 };
+function emailLogKey(r){ return String(r.e||'').trim().toLowerCase()+'|'+r.d+'|'+r.c; }
 function emailLogRows(){ if(!Array.isArray(S.emailLog)) S.emailLog=[];
   /* a row with no address is unusable and breaks downstream readers — drop it at source */
   if(!S._logNulled){ const n0=S.emailLog.length;
-    S.emailLog=S.emailLog.filter(r=>r && r.e && String(r.e).trim());
+    /* v17.27: and one row per person + date + campaign (the same key mergeSync and Supabase use). The runner
+       replayed every desk batch on each publish, so its log grew ~2,265 copies a time (4.5k rows -> 25k). */
+    const have=new Set();
+    S.emailLog=S.emailLog.filter(r=>{ if(!r || !r.e || !String(r.e).trim()) return false;
+      const k=emailLogKey(r); if(have.has(k)) return false; have.add(k); return true; });
     S._logNulled=true; if(S.emailLog.length!==n0) jset('rv_emaillog', S.emailLog); }
   
   /* v15.31 one-time data fix: win-back waves are OFFERS (they carry a deal), but WB-P-0908 was seeded as
@@ -15185,8 +15190,9 @@ function emailDeskImport(batches){
   return n;
 }
 function emailMarkSent(emails, campaign, type, whenKey){
-  const d=whenKey||dayKey(Date.now()), L=emailLogRows(); let n=0;
+  const d=whenKey||dayKey(Date.now()), L=emailLogRows(), have=new Set(L.map(emailLogKey)); let n=0;
   (emails||[]).forEach(e=>{ const em=String(e||'').trim().toLowerCase(); if(!em) return;
+    const k=emailLogKey({e:em, d, c:campaign}); if(have.has(k)) return; have.add(k);   /* v17.27: logging the same send twice is a no-op */
     L.push({e:em, d, c:campaign, t:type||'offer'}); n++; });
   if(n){ jset('rv_emaillog', L); window._emSentMap=null; scheduleSync(); }
   return n;
