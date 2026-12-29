@@ -2700,7 +2700,7 @@ async function stripeAll(path, params, maxPages, label){
   }
   return out;
 }
-const BUILD = 'v17.25';
+const BUILD = 'v17.26';
 const MEMBER_DETAIL_BIN='6b0df64475de94618d38e68c';   /* v17.17: PII-free one-row-per-member detail for the analysis chats */
 const ROSTER_BIN='6a92d90dda38895dfe1ff992';   /* dedicated roster bin — see record.rosterBin */
 const LEGACY_BINS_UNTIL=Date.UTC(2026,8,9);   /* v15.18: roster/botlinks/profit ride z in the main bundle; old bins stay readable until 9 Sep 2026 */
@@ -14618,7 +14618,7 @@ async function syncBundle(){
     let profit=null; try{ profit=await fetchProfitBin(); if(profit){ profit=Object.assign({}, profit); delete profit._at; } }catch(e){}
     let winback=null; try{ await fetchEmailFlags(false); try{ emailDeskImport((S.emailFlags&&S.emailFlags.deskSent)||[]); }catch(e2){ reportNonFatal('Email desk import', e2); } winback=winbackBuild(); }catch(e){}
     z=await zPack({v:4, mrrEvents:S.mrrEvents||[], snapshots:S.snapshots||[], djoins:mergeDjoinLedgers(S.djoins||{},botDjoins), recoveryLog:recLog, churnLog, rejoinsRecent,
-      roster, members, botlinks:S.botLinks||null, profit, winback});
+      roster, members, botlinks:S.botLinks||null, profit, winback, emailLog:S.emailLog||[]});
   }catch(e){}
   /* credits: what the free months / discounted saves cost — PII-free monthly rollup */
   let credits=null;
@@ -14720,14 +14720,16 @@ async function syncBundle(){
     }catch(e){ return null; } })(),
     checkinsDone:S.checkins||{}, creditWhy:S.creditWhy||{},
     forecasts:S.forecasts||{}, mrrEvents:z? [] : (S.mrrEvents||[]).slice(-700), recovery:rec,
-    z, zIndex:z? {v:4, full:true, encoding:'gzip+base64 of JSON', fields:['mrrEvents','snapshots','djoins','recoveryLog','churnLog','rejoinsRecent','roster','members','botlinks','profit','winback'],
-      notes:{churnLog:'every cancel in the last 396 days, uncapped', roster:'every active/past_due/pending_cancel member; members = the stamped subset (was the roster bin)', botlinks:'mirror of the bot-links bin', profit:'mirror of the profit bin', winback:'{people, rollup}: every person with a paid stint and no live sub, one row per email, PII on purpose; definitions in rollup.definitions'},
+    z, zIndex:z? {v:4, full:true, encoding:'gzip+base64 of JSON', fields:['mrrEvents','snapshots','djoins','recoveryLog','churnLog','rejoinsRecent','roster','members','botlinks','profit','winback','emailLog'],
+      notes:{emailLog:'every email sent, rows {e,d,c,t}; moved here from the plain record in v17.26', churnLog:'every cancel in the last 396 days, uncapped', roster:'every active/past_due/pending_cancel member; members = the stamped subset (was the roster bin)', botlinks:'mirror of the bot-links bin', profit:'mirror of the profit bin', winback:'{people, rollup}: every person with a paid stint and no live sub, one row per email, PII on purpose; definitions in rollup.definitions'},
       note:'full history lives here; the FULL roster + stamped members live in their OWN bin — see record.rosterBin. Plain snapshots are the last 45 days, plain mrrEvents intentionally empty, recovery.log rides here — decode z for the history'} : null,
     expCamp:S.expCamp||null,
     emailDesk:(function(){ try{ return emailDeskBuild(); }catch(e){ return {error:String(e&&e.message||e)}; } })(),
     /* v15.32: the email log and never-email lists RIDE THE SYNC BUNDLE (v15.19 had put them in the export file only,
-       so no other device — and no Supabase push from the bundle — ever received a single send) */
-    emailLog:S.emailLog||[], emailSup:S.emailSup||null,
+       so no other device — and no Supabase push from the bundle — ever received a single send)
+       v17.26: the log rides z. Plain it was 372 KB, and on 28 Dec 2026 jsonbin began refusing the bundle
+       (HTTP 413, last accepted 958 KB). It is only sent plain if z itself failed, so it is never missing. */
+    ...(z? {} : {emailLog:S.emailLog||[]}), emailSup:S.emailSup||null,
     changes:S.changes||[], botlinksBin:S._blBin||null, rosterBin:ROSTER_BIN,
     /* v17.20: point the analysis chats at the PII-free one-row-per-member bin (cols/rows, legend in its `fields`) */
     memberDetailBin:MEMBER_DETAIL_BIN, memberDetailAt:S._mdAt? new Date(S._mdAt).toISOString() : null, memberDetailCount:S._mdCount||null,
